@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="theme-color" content="#f4f3ee"><title>Chấm bài Lịch sử – Địa lí 6–11 · OMR V18</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="theme-color" content="#f4f3ee"><title>Chấm bài Lịch sử – Địa lí 6–11 · OMR V18.1</title>
 <style>
 /* V18 interface · paper, ink and a clear working area. No external assets. */
 :root{color-scheme:light;--ink:#20302e;--muted:#596663;--blue:#164c46;--green:#17653e;--amber:#87510a;--red:#a32828;--paper:#fffefb;--bg:#f4f3ee;--line:#d6d9d0;--soft:#e8eee7;--focus:#225b9e;--radius:8px}
@@ -31,7 +31,7 @@ dialog{width:min(94vw,760px);max-height:92vh;max-height:92dvh;overflow:auto;padd
 #flags .review-shortcut{margin-top:8px;min-height:44px}
 @media(max-width:420px){.short-bank{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.short-question{padding:7px}.short-option{gap:4px}}
 </style></head><body><main>
-<header><div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 5h16l6 6v24H9z" stroke="currentColor" stroke-width="1.6"/><path d="M25 5v7h6" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="17" r="2.2" stroke="currentColor"/><circle cx="23" cy="17" r="2.2" fill="currentColor"/><circle cx="15" cy="24" r="2.2" fill="currentColor"/><circle cx="23" cy="24" r="2.2" stroke="currentColor"/><path d="m13 31 2 2 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Chấm bài</h1><p>Lịch sử &amp; Địa lí · Khối 6–11</p></div></div><span class="version">OMR 18</span></header>
+<header><div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 5h16l6 6v24H9z" stroke="currentColor" stroke-width="1.6"/><path d="M25 5v7h6" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="17" r="2.2" stroke="currentColor"/><circle cx="23" cy="17" r="2.2" fill="currentColor"/><circle cx="15" cy="24" r="2.2" fill="currentColor"/><circle cx="23" cy="24" r="2.2" stroke="currentColor"/><path d="m13 31 2 2 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Chấm bài</h1><p>Lịch sử &amp; Địa lí · Khối 6–11</p></div></div><span class="version">OMR 18.1</span></header>
 <section id="selectSection" aria-label="Chọn đề thi"><div class="section-head"><h2>Đề thi</h2></div><div class="exam-picker"><label class="grade-picker" for="grade">Môn / khối<select id="grade"><optgroup label="THCS – Lịch sử và Địa lí"><option value="6">LS&amp;ĐL 6</option><option value="7">LS&amp;ĐL 7</option><option value="8">LS&amp;ĐL 8</option><option value="9">LS&amp;ĐL 9</option></optgroup><optgroup label="THPT – Địa lí"><option value="dl10">Địa lí 10</option><option value="dl11">Địa lí 11</option></optgroup><optgroup label="THPT – Lịch sử"><option value="ls10">Lịch sử 10</option><option value="ls11">Lịch sử 11</option></optgroup></select></label><div class="code-picker"><span class="picker-label" id="codeLabel">Mã đề</span><select id="slot" hidden aria-hidden="true" tabindex="-1"></select><div id="slotTiles" class="code-tiles" role="group" aria-labelledby="codeLabel"></div></div></div><div class="exam-meta"><p id="selectedStatus" class="muted"></p><p id="examSpec" class="small muted"></p></div><div class="select-foot"><button id="openBank">Đáp án</button><button id="refreshCloud">Đồng bộ</button><button id="learnOpen">Mẫu OMR</button><span id="cloudBadge" class="small muted" role="status"></span></div></section>
 <section id="scanSection"><div class="scan-actions"><button id="cameraBtn" class="primary big"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/></svg>Mở camera</button><button id="galleryBtn" class="big"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 4 3-3 5 5"/></svg>Chọn ảnh</button></div><input id="photo" type="file" accept="image/*" capture="environment"><input id="gallery" type="file" accept="image/*"><details class="scan-more"><summary>Tùy chọn</summary><label>Họ tên / số phách <input id="student" autocomplete="off" placeholder="Không bắt buộc"></label><div class="row"><button id="rescan" disabled>Quét lại ảnh</button><button id="clear">Bài tiếp theo</button></div></details><p id="guide" class="status" role="status" aria-live="polite">Sẵn sàng quét phiếu.</p></section>
 <section id="cameraDialog" hidden aria-label="Camera quét trực tiếp"><div class="modal-head"><h2>Quét bài</h2><button id="closeCamera">Đóng ×</button></div><p id="cameraStatus" class="status" role="status" aria-live="polite">Đang mở camera…</p><div id="liveSelect"><label class="grade-picker" for="liveGrade">Môn / khối<select id="liveGrade"><optgroup label="THCS – Lịch sử và Địa lí"><option value="6">LS&amp;ĐL 6</option><option value="7">LS&amp;ĐL 7</option><option value="8">LS&amp;ĐL 8</option><option value="9">LS&amp;ĐL 9</option></optgroup><optgroup label="THPT – Địa lí"><option value="dl10">Địa lí 10</option><option value="dl11">Địa lí 11</option></optgroup><optgroup label="THPT – Lịch sử"><option value="ls10">Lịch sử 10</option><option value="ls11">Lịch sử 11</option></optgroup></select></label><div class="code-picker"><span class="picker-label" id="liveCodeLabel">Mã đề</span><select id="liveSlot" hidden aria-hidden="true" tabindex="-1"></select><div id="liveSlotTiles" class="code-tiles" role="group" aria-labelledby="liveCodeLabel"></div></div></div><div id="liveScore" hidden></div><div class="camera-wrap" id="liveWrap"><video id="liveVideo" autoplay playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback preload="auto"></video><div class="camera-overlay"></div><canvas id="liveAnnotated" width="768" height="1024" aria-hidden="true"></canvas><canvas id="liveSnapshot" hidden role="img" aria-label="Ảnh phiếu đã giữ, kèm các vòng đánh dấu"></canvas></div><p id="liveLegend" hidden> <span class="ok">Xanh: ô đã đọc</span> · <span class="bad">Đỏ: đáp án đúng</span> · <span class="warn">Cam: cần kiểm tra</span></p><div id="liveActions"><button id="captureBtn" disabled>Chụp ảnh</button><button id="liveNext" class="primary" disabled>Bài tiếp</button><button id="liveReview" hidden>Kiểm tra</button><button id="liveSave" class="green" disabled>Lưu &amp; quét tiếp</button></div><div class="cameraOptions"><button id="nativeBtn">Chụp ảnh máy</button><label class="inline"><input type="checkbox" id="autoToggle" checked> Tự chụp</label><select id="cameraSelect" aria-label="Chọn camera"></select></div></section>
@@ -467,7 +467,7 @@ function calculate(a,k,grade=$('grade').value){let cfg=profile(grade),p=[0,0,0],
 }
 function partIIHtml(r){let scores=r.rows.filter(x=>x[0].startsWith('II – '));return `<div class="ii-summary" aria-label="Điểm từng câu Phần II"><span class="ii-title">Phần II · Đúng/Sai</span><div class="ii-grid" style="--ii-cols:${scores.length+1}">${scores.map((x,i)=>`<div><span>Câu ${i+1}</span><b>${fmt(x[3])}</b></div>`).join('')}<div class="ii-total"><span>Tổng II</span><b>${fmt(r.p[1])}</b></div></div></div>`;}
 function renderGrade(a,provisional=false){let b=bank[id()];provisional=provisional||!cloudFresh;last=null;$('record').disabled=true;if(!b||!validEntry(b)){paintCorrections(a,null,true);$('report').innerHTML='<p class="warn">Đã đọc đáp án. Chưa có đáp án chuẩn cho mã đề đang chọn, nên chưa tính điểm.</p>';$('editDetails').open=true;return}
- paintCorrections(a,b.answers,provisional);let {p,total,rows}=calculate(a,b.answers),student=$('student').value.trim(),source=recognized?'OMR V18':'Nhập thủ công',cfg=profile(),max=partMax();
+ paintCorrections(a,b.answers,provisional);let {p,total,rows}=calculate(a,b.answers),student=$('student').value.trim(),source=recognized?'OMR V18.1':'Nhập thủ công',cfg=profile(),max=partMax();
  $('report').innerHTML=`<div class="score-wrap"><div class="score-meta">${student?esc(student)+' · ':''}${esc(cfg.label)} · Mã ${esc(b.code)}</div><div class="score-line"><div class="score ${provisional?'provisional':''}">${fmt(total)} <small>/ 7,00</small></div><b class="${provisional||hasUnreviewedFlags()?'warn':'ok'}">${provisional?(!cloudFresh?'Điểm tạm tính – chưa đồng bộ':'Điểm tạm tính – cần kiểm tra'):(recognized?(teacherReviewed?'Đã kiểm tra':hasUnreviewedFlags()?'Đã chấm tự động · Có ô cam':'Đã chấm tự động'):'Đã chấm thủ công')}</b></div><div class="parts" style="--part-cols:${cfg.nIII?3:2}">${p.map((v,i)=>max[i]?`<div class="part">Phần ${['I','II','III'][i]}<b>${fmt(v)}</b><span class="muted">/ ${fmt(max[i])}</span></div>`:'').join('')}</div>${partIIHtml({p,rows})}</div><details id="scoreDetail"><summary>Điểm chi tiết từng câu</summary><div class="scroll"><table><thead><tr><th>Câu</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th><th>Chi tiết</th></tr></thead><tbody>${rows.map(r=>'<tr>'+r.map((x,i)=>`<td>${i===3?fmt(x):esc(x||'—')}</td>`).join('')+'</tr>').join('')}</tbody></table></div></details>`;
  if(!provisional&&cloudFresh){last={time:new Date().toISOString(),student,grade:cfg.grade,exam:$('grade').value,subject:cfg.subject,code:b.code,p,total,answers:a,source,quality:recognized?.quality||null,review:recognized?(teacherReviewed?'manual':'auto'):'manual',warnings:hasUnreviewedFlags()?recognized.flags.slice():[]};$('record').disabled=false}
 }
@@ -746,16 +746,57 @@ $('learnClose').onclick=()=>{if(!learnBusy)$('learnDialog').close()};
 $('learnDialog').addEventListener('cancel',e=>{if(learnBusy)e.preventDefault()});
 $('learnExport').onclick=async()=>{if(learnBusy)return;setLearnBusy(true);try{let rows=await learnAll();download('omr_v14_mau_da_xac_minh.json',JSON.stringify({schema:LEARN_SCHEMA,groups:rows.map(r=>({id:r.id,...r.payload}))},null,2),'application/json');learnStatus('Đã xuất '+rows.length+' nhóm.','ok')}catch(e){learnStatus('Không xuất được: '+e.message,'warn')}finally{setLearnBusy(false)}};
 $('learnDelete').onclick=async()=>{if(learnBusy||!confirm('Xóa tất cả mẫu trên thiết bị này? Mẫu đã gửi Firebase không bị xóa. Nên xuất JSON trước.'))return;setLearnBusy(true);try{await learnClear();await refreshLearn();learnStatus('Đã xóa mẫu cục bộ.','ok')}catch(e){learnStatus(e.message,'warn')}finally{setLearnBusy(false)}};
+// Independent, resumable queue. Never overwrite another verified sample.
+async function sendLearnQueue(rows,send,mark,progress=()=>{}){
+  let sent=0,errors=[],stopped=false;
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];progress(i+1,rows.length,sent,errors.length);
+    let phase='local';
+    try{
+      if(typeof r.id!=='string'||!/^[a-f0-9]{64}$/.test(r.id))throw Error('Mã mẫu không đúng định dạng');
+      const payload=JSON.stringify(r.payload);
+      if(typeof payload!=='string'||payload.length<100||payload.length>24000)throw Error('Kích thước mẫu không hợp lệ');
+      phase='send';
+      await send(r.id,payload);
+      phase='mark';
+      await mark(r.id);
+      sent++;
+    }catch(e){
+      const status=Number(e?.status)||0;
+      errors.push({id:String(r.id||'?').slice(0,12),status,phase,message:String(e?.message||e)});
+      // A rules rejection is record-specific: try the remaining records.
+      // Stop on network/server failure or local persistence failure; retry later.
+      if(phase==='mark'||(phase==='send'&&![400,401,403,409,412].includes(status))){stopped=true;break}
+    }
+  }
+  return {sent,errors,stopped,total:rows.length,remaining:rows.length-sent};
+}
+function explainLearnQueue(result){
+  const {sent,errors,remaining,total,stopped}=result;
+  if(!remaining)return {kind:'ok',message:'Đã gửi '+sent+'/'+total+' nhóm lên Firebase.'};
+  const denied=errors.filter(e=>e.status===401||e.status===403).length;
+  const local=errors.filter(e=>e.phase==='local').length;
+  const details=[...new Set(errors.slice(0,5).map(e=>(e.status?'HTTP '+e.status+' · ':'')+e.message))].join(' | ');
+  let message='Đã gửi '+sent+'/'+total+' nhóm; '+remaining+' nhóm còn giữ trên máy.';
+  if(denied)message+=' Firebase từ chối '+denied+' nhóm. Kiểm tra Rules omr_training_v14; mã đã tồn tại nhưng nội dung khác cũng có thể bị từ chối.';
+  if(local)message+=' '+local+' nhóm có mã hoặc kích thước không hợp lệ.';
+  if(stopped)message+=' Đã tạm dừng vì lỗi kết nối, máy chủ hoặc lưu trên máy. Có thể gửi lại.';
+  if(details)message+=' Chi tiết: '+details;
+  return {kind:'warn',message};
+}
 $('learnUpload').onclick=async()=>{
  if(learnBusy||!confirm('Gửi các mẫu ô tô đã xác minh lên nhánh Firebase dùng chung? Không gửi tên, điểm, số phách hoặc ảnh toàn phiếu. Chỉ gửi nếu nhà trường cho phép.'))return;
- setLearnBusy(true);let sent=0;
- try{let rows=(await learnAll()).filter(r=>!r.sent);if(!rows.length){learnStatus('Không có mẫu chờ gửi.','ok');return}
-  for(let r of rows){learnStatus(`Đang gửi ${sent+1}/${rows.length} nhóm…`);let payload=JSON.stringify(r.payload);if(payload.length>24000)throw Error('Mẫu vượt giới hạn kích thước.');
-   await request(`${LEARN_URL}/${r.id}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-   await learnMarkSent(r.id);sent++;
-  }
-  learnStatus('Đã gửi '+sent+' nhóm lên Firebase.','ok');
- }catch(e){learnStatus('Đã gửi '+sent+' nhóm; phần còn lại giữ trên máy. '+(e.status===401||e.status===403?'Kiểm tra Rules nhánh omr_training_v14.':e.message),'warn')}
+ setLearnBusy(true);
+ try{
+  const rows=(await learnAll()).filter(r=>!r.sent);
+  if(!rows.length){learnStatus('Không có mẫu chờ gửi.','ok');return}
+  const result=await sendLearnQueue(rows,
+    (id,payload)=>request(LEARN_URL+'/'+id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
+    learnMarkSent,
+    (i,total,sent,failed)=>learnStatus('Đang gửi '+i+'/'+total+' nhóm · '+sent+' đã gửi · '+failed+' lỗi…'));
+  const notice=explainLearnQueue(result);
+  learnStatus(notice.message,notice.kind);
+ }catch(e){learnStatus('Không gửi được: '+e.message+'. Mẫu vẫn giữ trên máy.','warn')}
  finally{await refreshLearn();setLearnBusy(false)}
 };
 // Extract only a tiny masked grayscale disk in the answer region. The original
