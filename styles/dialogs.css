@@ -1,0 +1,174 @@
+/* Editors and verification use the same type, borders and spacing. */
+dialog {
+  width: min(94vw, 760px);
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 16px 18px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(22, 33, 30, 0.6);
+}
+.modal-head {
+  position: sticky;
+  top: -16px;
+  background: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 12px;
+  z-index: 5;
+}
+.modal-head h2 {
+  margin: 0;
+}
+.modal-head button {
+  min-height: 44px;
+  flex-shrink: 0;
+  font-size: 15px;
+  padding: 8px 10px;
+}
+#bankDialog > .row {
+  margin: 10px 0;
+}
+#bankDialog > .row > label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  flex: 1 1 110px;
+}
+#bankDialog input[type="file"] {
+  width: 100%;
+  font-size: 14px;
+  padding: 5px;
+}
+#bankDialog .bank-tools {
+  margin-top: 9px;
+}
+.bank-tools summary {
+  font-size: 15px;
+}
+.bank-tools .row {
+  align-items: flex-end;
+}
+#bankDialog #saveBottom {
+  width: 100%;
+  margin: 15px 0 0 !important;
+}
+#key .grid:first-of-type,
+#answers .grid:first-of-type {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#key .grid:first-of-type .card,
+#answers .grid:first-of-type .card {
+  padding: 5px;
+}
+#key .grid:first-of-type table,
+#answers .grid:first-of-type table {
+  font-size: 15px;
+}
+#key .grid:first-of-type td,
+#key .grid:first-of-type th,
+#answers .grid:first-of-type td,
+#answers .grid:first-of-type th {
+  padding: 7px 1px;
+}
+#key .grid:nth-of-type(2),
+#answers .grid:nth-of-type(2) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.learn-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  margin: 12px 0;
+}
+.learn-kpis div {
+  padding: 12px 4px;
+  text-align: center;
+  font-size: 14px;
+}
+.learn-kpis div + div {
+  border-left: 1px solid var(--line);
+}
+.learn-kpis b {
+  display: block;
+  font-size: 26px;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.training-snapshot {
+  margin: 18px 0;
+}
+.training-snapshot > p {
+  font-size: 14px;
+}
+.learn-group {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  margin: 10px 0;
+}
+.learn-group h3 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.learn-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 6px;
+}
+.learn-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 1px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-width: 0;
+  cursor: pointer;
+  background: var(--paper);
+}
+.learn-cell canvas {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  display: block;
+  margin: 3px auto;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.learn-cell:has(input:checked) {
+  background: var(--soft);
+  border-color: var(--green);
+}
+.learn-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  font-size: 15px;
+  min-height: 40px;
+}
+.learn-actions {
+  position: sticky;
+  bottom: -16px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  z-index: 5;
+}
+footer {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 12px 0;
+}

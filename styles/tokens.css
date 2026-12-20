@@ -1,0 +1,149 @@
+/* V18 interface · paper, ink and a clear working area. No external assets. */
+:root {
+  color-scheme: light;
+  --ink: #20302e;
+  --muted: #596663;
+  --blue: #164c46;
+  --green: #17653e;
+  --amber: #87510a;
+  --red: #a32828;
+  --paper: #fffefb;
+  --bg: #f4f3ee;
+  --line: #d6d9d0;
+  --soft: #e8eee7;
+  --focus: #225b9e;
+  --radius: 8px;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    17px/1.42 "Times New Roman",
+    Times,
+    serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select,
+input:not([type="radio"]):not([type="checkbox"]) {
+  border: 1px solid #aeb9af;
+  border-radius: 6px;
+  background: var(--paper);
+  padding: 8px 12px;
+  max-width: 100%;
+  min-height: 44px;
+}
+button {
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.15;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+button:hover:not(:disabled) {
+  background: #edf1e9;
+  border-color: #81968a;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+button.primary,
+button.green {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+button.primary:hover:not(:disabled),
+button.green:hover:not(:disabled) {
+  background: #103c37;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+input[type="checkbox"] {
+  accent-color: var(--blue);
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0;
+}
+input[type="radio"] {
+  appearance: none;
+  width: 23px;
+  height: 23px;
+  border: 1.5px solid #89978d;
+  border-radius: 50%;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+  background: var(--paper);
+}
+input[type="radio"]:checked {
+  background: var(--blue);
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 4px var(--paper);
+}
+input.short {
+  width: 92px;
+  text-align: center;
+}
+label {
+  min-width: 0;
+}
+label.inline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+p {
+  margin: 8px 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  margin: 0;
+}
+h2 {
+  font-size: 23px;
+}
+h3 {
+  font-size: 18px;
+  margin: 18px 0 8px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 14px;
+}
+.warn {
+  color: var(--amber);
+}
+.ok {
+  color: var(--green);
+}
+.bad {
+  color: var(--red);
+}
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,197 @@
+@media (max-width: 760px) {
+  main {
+    display: block;
+    width: 100%;
+    padding: 0 14px max(22px, env(safe-area-inset-bottom));
+  }
+  header {
+    padding: 14px 0 12px;
+    margin: 0 0 14px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+  header h1 {
+    font-size: 24px;
+  }
+  header p {
+    font-size: 13px;
+  }
+  .version {
+    font-size: 12px;
+  }
+  #selectSection {
+    padding: 0 0 12px;
+  }
+  #scanSection {
+    padding: 12px 0 6px;
+  }
+  #result {
+    padding: 14px;
+    margin-top: 10px;
+  }
+  #cameraDialog {
+    padding: max(8px, env(safe-area-inset-top)) 10px
+      max(10px, env(safe-area-inset-bottom));
+    gap: 6px;
+    min-height: 100dvh;
+  }
+  #liveWrap {
+    height: clamp(200px, 45dvh, 500px);
+  }
+  #cameraDialog:has(#liveScore:not([hidden])) #liveWrap {
+    height: clamp(175px, 36dvh, 440px);
+  }
+  .grade-picker select {
+    font-size: 16px;
+  }
+  .select-foot #cloudBadge {
+    font-size: 13px;
+  }
+  #result .score {
+    font-size: 50px;
+  }
+  .learn-cells {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  dialog {
+    padding: 12px;
+    max-height: 94dvh;
+  }
+  .modal-head {
+    top: -12px;
+  }
+  .learn-actions {
+    bottom: -12px;
+  }
+  .modal-head h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 360px) {
+  main {
+    padding-inline: 10px;
+  }
+  .version {
+    display: none;
+  }
+  .exam-picker,
+  #liveSelect {
+    grid-template-columns: minmax(100px, 1fr) minmax(0, 1.4fr);
+    gap: 6px;
+  }
+  .code-tile {
+    font-size: 15px;
+  }
+  .select-foot button {
+    font-size: 14px;
+    padding-inline: 7px;
+  }
+  .scan-actions button {
+    font-size: 16px;
+  }
+  .live-score-line strong {
+    font-size: 30px;
+  }
+  .live-score-line span {
+    font-size: 13px;
+  }
+  .ii-grid b {
+    font-size: 17px;
+  }
+  .ii-grid span {
+    font-size: 12px;
+  }
+  #cameraDialog .cameraOptions {
+    gap: 5px;
+  }
+  .cameraOptions button {
+    font-size: 14px;
+  }
+  #result {
+    padding: 10px;
+  }
+  .part b {
+    font-size: 23px;
+  }
+  #key input[type="radio"],
+  #answers input[type="radio"] {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-height: 680px) and (max-width: 760px) {
+  #cameraDialog {
+    gap: 4px;
+  }
+  #cameraDialog .modal-head h2 {
+    font-size: 20px;
+  }
+  #liveWrap {
+    height: clamp(140px, 38dvh, 240px);
+    min-height: 140px;
+  }
+  #cameraDialog:has(#liveScore:not([hidden])) #liveWrap {
+    height: clamp(135px, 26dvh, 185px);
+    min-height: 135px;
+  }
+  #liveScore {
+    padding: 3px 0;
+  }
+  .live-score-line strong {
+    font-size: 29px;
+  }
+  #liveScore .ii-title {
+    margin-bottom: 2px;
+  }
+  #liveScore .ii-grid > div {
+    padding: 3px 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  button {
+    transition: none;
+  }
+}
+@media print {
+  body {
+    background: #fff;
+  }
+  main {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  header,
+  section:not(#result),
+  button,
+  footer,
+  details#previewDetails,
+  #editDetails {
+    display: none !important;
+  }
+  #result {
+    border: 0;
+    padding: 0;
+  }
+  #result .score-wrap {
+    background: white;
+  }
+  #scoreDetail {
+    display: block !important;
+  }
+  .scroll table {
+    min-width: 0;
+  }
+  .scroll {
+    overflow: visible;
+  }
+}
+
