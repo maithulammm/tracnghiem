@@ -4,15 +4,8 @@ import { state } from "../state/store.js";
 import { cancelJob, normalizeFrame, orientations, runWorker } from "../services/omr-client.js";
 import { validEntry } from "../utils/validation.js";
 import { hasUnreviewedFlags, pending21, reviewGroups21 } from "../services/review.js";
-import {
-  advanceCandidate,
-  answerSignature,
-  frameChanged,
-  makeTrack,
-  matchMotion,
-  signature,
-  toSmall,
-} from "../services/motion.js";
+import { advanceCandidate, captureAdvice } from "../services/capture-quality.js";
+import { frameChanged, makeTrack, matchMotion, signature, toSmall } from "../services/motion.js";
 import { calculate } from "../services/grading.js";
 import { form, read } from "./AnswerForm.js";
 import { profile } from "../data/exams.js";
@@ -105,6 +98,7 @@ export function createCameraScanner(app) {
     stillSource = null;
     $("liveWrap").classList.remove("live-frozen");
     $("liveSnapshot").hidden = true;
+    $("liveEnlarge").hidden = true;
     $("cameraSelect").disabled = false;
     $("captureBtn").textContent = "Chụp ảnh";
   }
@@ -142,11 +136,13 @@ export function createCameraScanner(app) {
     const snap = $("liveSnapshot");
     paintSnapshot(snap, src, rotation, original || video);
     liveFrozen = true;
+    liveCandidate = null;
     clearTimeout(liveTimer);
     clearTimeout(trackingTimer);
     liveTimer = trackingTimer = null;
     $("liveWrap").classList.add("live-frozen");
     snap.hidden = false;
+    $("liveEnlarge").hidden = !state.recognized || stillBusy;
     $("cameraSelect").disabled = true;
   }
   function freezeLive(rotation, { manual = false } = {}) {
@@ -186,6 +182,7 @@ export function createCameraScanner(app) {
       heldDraft = null;
     }
     if (!preserveStill || !liveFrozen || stillBusy) resetSnapshot();
+    liveCandidate = null;
     cameraRun++;
     liveRevision++;
     clearTimeout(liveTimer);
@@ -363,6 +360,7 @@ export function createCameraScanner(app) {
         }
         waitForChange = false;
       }
+      const capturedAt = performance.now();
       frame = normalizeFrame(video, rot);
       // Fast registration is tried first; a full photo-quality search is periodically
       // used if fast attempts miss the sheet or keep producing warnings.
@@ -382,10 +380,9 @@ export function createCameraScanner(app) {
         liveCandidate = null;
         track = null;
         hideOverlay();
-        camStatus("Đang tìm khung rõ hơn…", "warn");
+        camStatus(captureAdvice(d), "warn");
         return;
       }
-      let key = answerSignature(d);
       liveFailures = 0;
       // Tracking is optional for live overlays. Never reject a verified captured frame
       // because the phone moved during processing or patch tracking is weak.
@@ -402,35 +399,31 @@ export function createCameraScanner(app) {
         hideOverlay();
       }
 
-      let now = performance.now(),
-        need =
-          d.flags.length ||
-          d.quality.inliers < 38 ||
-          d.quality.rms > 3.5 ||
-          d.quality.adaptiveMarks > 0 ||
-          d.quality.dimCells > 120
-            ? 3
-            : 2;
       liveCandidate = advanceCandidate(liveCandidate, {
-        key,
+        examId: id(),
         d,
+        frame,
         rot,
         videoTime,
-        now,
-        need,
+        now: capturedAt,
       });
-      need = liveCandidate.need;
+      const { best, need } = liveCandidate;
       if (liveCandidate.count >= need) {
-        // Always retain the most recent independently confirmed frame and its marks.
-        commitLive(d, frame, rot);
-        if (canAutoCapture(d) && freezeLive(rot)) return;
-        camStatus("Còn ô cam · Tiếp tục quét hoặc bấm Chụp ảnh để kiểm tra.", "warn");
+        if (state.recognized !== best.d) commitLive(best.d, best.frame, rot);
+        if (canAutoCapture(best.d) && freezeLive(rot)) return;
+        camStatus(
+          captureAdvice(d) || "Còn ô cam · Tiếp tục quét hoặc bấm Chụp ảnh để kiểm tra.",
+          "warn",
+        );
       } else if (liveHeld) {
         refreshLiveResult();
-        camStatus("Đang làm rõ ô cam…", "warn");
+        camStatus(captureAdvice(d) || "Đang làm rõ ô cam…", "warn");
       } else {
         showCandidate(d, liveCandidate.count, need);
-        camStatus("Đối chiếu " + liveCandidate.count + "/" + need + " khung hình…", "warn");
+        camStatus(
+          captureAdvice(d) || "Đối chiếu " + liveCandidate.count + "/" + need + " khung hình…",
+          "warn",
+        );
       }
     } catch (e) {
       if (run !== cameraRun || rev !== liveRevision) return;
@@ -734,6 +727,7 @@ export function createCameraScanner(app) {
         liveRevision++;
         clearTimeout(liveTimer);
         clearTimeout(trackingTimer);
+        liveCandidate = null;
         if (state.workerJob?.kind === "live") cancelJob();
         liveBusy = false;
         track = null;

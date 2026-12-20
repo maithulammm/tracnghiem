@@ -1,5 +1,3 @@
-import { id } from "../utils/dom.js";
-
 const smallFrame = document.createElement("canvas");
 smallFrame.width = 384;
 smallFrame.height = 512;
@@ -206,36 +204,6 @@ function pointInVideo(x, y, rotation, w, h) {
   if (rotation === -90) return [((1024 - y) / 1024) * w, (x / 768) * h];
   return [(x / 768) * w, (y / 1024) * h];
 }
-function answerSignature(d) {
-  return JSON.stringify([id(), d.a, d.flags.slice().sort()]);
-}
-function advanceCandidate(previous, { key, d, rot, videoTime, now, need }) {
-  if (
-    previous &&
-    previous.key === key &&
-    previous.rot === rot &&
-    videoTime !== previous.videoTime &&
-    now - previous.stamp < 15000 &&
-    samePosition(previous.d, d)
-  ) {
-    return {
-      key,
-      d,
-      stamp: now,
-      count: previous.count + 1,
-      rot,
-      videoTime,
-      need: Math.max(need, previous.need),
-    };
-  }
-  if (previous && previous.key === key && previous.rot === rot && videoTime === previous.videoTime)
-    return previous;
-  return { key, d, stamp: now, count: 1, rot, videoTime, need };
-}
-function samePosition(a, b) {
-  if (!a?.outline || !b?.outline) return false;
-  return a.outline.every((p, i) => Math.hypot(p[0] - b.outline[i][0], p[1] - b.outline[i][1]) < 60);
-}
 const sigCanvas = document.createElement("canvas");
 sigCanvas.width = 48;
 sigCanvas.height = 64;
@@ -254,14 +222,4 @@ function frameChanged(a, b) {
   return n / a.length > 5;
 }
 
-export {
-  transformPoint,
-  pointInVideo,
-  matchMotion,
-  toSmall,
-  signature,
-  frameChanged,
-  answerSignature,
-  makeTrack,
-  advanceCandidate,
-};
+export { transformPoint, pointInVideo, matchMotion, toSmall, signature, frameChanged, makeTrack };

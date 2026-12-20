@@ -1,8 +1,11 @@
+import { describeQuality } from "../services/capture-quality.js";
 import { $, download, esc, fmt, id, setStatus } from "../utils/dom.js";
 import { state } from "../state/store.js";
 import { validShort, validEntry } from "../utils/validation.js";
 import { calculate, correctionCells, uncertainCell } from "../services/grading.js";
-import { partMax, profile } from "../data/exams.js";
+import { mountSheetViewer } from "./SheetViewer.js";
+import { drawSheetScores } from "../services/sheet-scores.js";
+import { profile } from "../data/exams.js";
 import {
   hasUnreviewedFlags,
   pending21,
@@ -13,30 +16,56 @@ import { form, read } from "./AnswerForm.js";
 import { appendRecord, hist, saveLocal } from "../utils/storage.js";
 
 export function createResultPanel(app) {
-  function partIIHtml(r) {
-    let scores = r.rows.filter((x) => x[0].startsWith("II – "));
-    return `<div class="ii-summary" aria-label="Điểm từng câu Phần II"><span class="ii-title">Phần II · Đúng/Sai</span><div class="ii-grid" style="--ii-cols:${scores.length + 1}">${scores.map((x, i) => `<div><span>Câu ${i + 1}</span><b>${fmt(x[3])}</b></div>`).join("")}<div class="ii-total"><span>Tổng II</span><b>${fmt(r.p[1])}</b></div></div></div>`;
+  let redrawZoom;
+  function partIIHtml({ partII }) {
+    return `<div class="ii-summary" aria-label="Điểm từng câu Phần II"><span class="ii-title">Phần II</span>${partII.map((v, i) => `<span><span>Câu ${i + 1}</span> <b>${fmt(v)}</b></span>`).join("")}</div>`;
   }
   function renderGrade(a, provisional = false) {
-    let b = state.bank[id()];
+    const cfg = profile(state.exam),
+      b = state.bank[id()];
     provisional = provisional || !state.cloudFresh;
     state.last = null;
     $("record").disabled = true;
-    if (!b || !validEntry(b, $("grade").value)) {
+    if (!validEntry(b, state.exam)) {
       paintCorrections(a, null);
-      $("report").innerHTML =
-        '<p class="warn">Đã đọc đáp án. Chưa có đáp án chuẩn cho mã đề đang chọn, nên chưa tính điểm.</p>';
+      $("report").innerHTML = '<p class="warn">Chọn mã đề có đáp án chuẩn để tính điểm.</p>';
       $("editDetails").open = true;
       return;
     }
-    paintCorrections(a, b.answers);
-    let { p, total, rows } = calculate(a, b.answers, $("grade").value),
+    const grade = calculate(a, b.answers, state.exam);
+    const { p, total, rows } = grade,
       student = $("student").value.trim(),
-      source = state.recognized ? "OMR V22.1" : "Nhập thủ công",
-      cfg = profile($("grade").value),
-      max = partMax($("grade").value);
-    $("report").innerHTML =
-      `<div class="score-wrap"><div class="score-meta">${student ? esc(student) + " · " : ""}${esc(cfg.label)} · Mã ${esc(b.code)}</div><div class="score-line"><div class="score ${provisional ? "provisional" : ""}">${fmt(total)} <small>/ 7,00</small></div><b class="${provisional || hasUnreviewedFlags() ? "warn" : "ok"}">${provisional ? (!state.cloudFresh ? "Điểm tạm tính – chưa đồng bộ" : "Điểm tạm tính – cần kiểm tra") : state.recognized ? (state.teacherReviewed ? "Đã kiểm tra" : hasUnreviewedFlags() ? "Đã chấm tự động · Có ô cam" : "Đã chấm tự động") : "Đã chấm thủ công"}</b></div><div class="parts" style="--part-cols:${cfg.nIII ? 3 : 2}">${p.map((v, i) => (max[i] ? `<div class="part">Phần ${["I", "II", "III"][i]}<b>${fmt(v)}</b><span class="muted">/ ${fmt(max[i])}</span></div>` : "")).join("")}</div>${partIIHtml({ p, rows })}</div><details id="scoreDetail"><summary>Điểm chi tiết từng câu</summary><div class="scroll"><table><thead><tr><th>Câu</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th><th>Chi tiết</th></tr></thead><tbody>${rows.map((r) => "<tr>" + r.map((x, i) => `<td>${i === 3 ? fmt(x) : esc(x || "—")}</td>`).join("") + "</tr>").join("")}</tbody></table></div></details>`;
+      source = state.recognized ? "OMR V22.3" : "Nhập thủ công";
+    paintCorrections(a, b.answers, grade, provisional);
+    const status = provisional
+      ? state.cloudFresh
+        ? "Điểm tạm tính"
+        : "Chưa đồng bộ"
+      : !state.recognized
+        ? "Chấm thủ công"
+        : state.teacherReviewed
+          ? "Đã kiểm tra"
+          : hasUnreviewedFlags()
+            ? "Cần soát ô cam"
+            : "Đã chấm";
+    $("report").innerHTML = `
+      <div class="score-wrap">
+        <div class="score-meta"><span>${student ? esc(student) + " · " : ""}${esc(cfg.label)} · Mã ${esc(b.code)}</span>
+          <b class="${provisional || hasUnreviewedFlags() ? "warn" : "ok"}">${status}</b>
+        </div>
+        <div class="score-line">
+          <div class="score ${provisional ? "provisional" : ""}">${fmt(total)}<small> / 7</small></div>
+          ${p
+            .slice(0, cfg.nIII ? 3 : 2)
+            .map((v, i) => `<div class="part">Phần ${["I", "II", "III"][i]}<b>${fmt(v)}</b></div>`)
+            .join("")}
+        </div>
+        ${partIIHtml(grade)}
+      </div>
+      <details id="scoreDetail"><summary>Điểm chi tiết từng câu</summary><div class="scroll">
+        <table><thead><tr><th>Câu</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th><th>Chi tiết</th></tr></thead>
+        <tbody>${rows.map((row) => "<tr>" + row.map((x, i) => `<td>${i === 3 ? fmt(x) : esc(x || "—")}</td>`).join("") + "</tr>").join("")}</tbody></table>
+      </div></details>`;
     if (!provisional && state.cloudFresh) {
       state.last = {
         time: new Date().toISOString(),
@@ -72,10 +101,11 @@ export function createResultPanel(app) {
     if (list.length) $("reviewShortcut").onclick = () => app.review.openReview21();
   }
   function history() {
-    $("history").textContent = `Đã lưu ${state.records.length} bài.`;
+    $("history").textContent = `Đã lưu ${state.records.length} bài`;
   }
   function showPreview(frame, d = null, answers = null) {
     state.latestFrame = frame;
+    $("savePhoto").disabled = true;
     let c = $("canvas"),
       x = c.getContext("2d");
     c.width = 768;
@@ -90,10 +120,11 @@ export function createResultPanel(app) {
         x.stroke();
       }
     c.hidden = false;
+    redrawZoom?.();
     $("previewDetails").hidden = false;
     $("rescan").disabled = false;
   }
-  function paintCorrections(a, k) {
+  function paintCorrections(a, k, grade, provisional = false) {
     if (!state.latestFrame || !state.recognized) return;
     showPreview(state.latestFrame, state.recognized, a);
     if (!k || !state.cloudFresh) return;
@@ -104,10 +135,13 @@ export function createResultPanel(app) {
 
       x.beginPath();
       x.strokeStyle = "#e00020";
-      x.lineWidth = 3;
+      x.lineWidth = 2.5;
       x.arc(c.x, c.y, Math.max(7, c.r * 1.85), 0, Math.PI * 2);
       x.stroke();
     }
+    drawSheetScores(x, state.recognized.scoreAnchors, grade);
+    $("savePhoto").disabled = provisional;
+    redrawZoom?.();
   }
   function resetCurrent({ dropImage = false, dropStudent = false } = {}) {
     if ($("review21").open) $("review21").close();
@@ -120,7 +154,7 @@ export function createResultPanel(app) {
     showFlags([]);
     $("record").disabled = true;
     $("qualityText").textContent = "";
-    $("report").textContent = "Chưa có bài được chấm.";
+    $("report").textContent = "";
     $("editDetails").open = false;
     $("previewDetails").open = false;
     if (dropImage) {
@@ -156,9 +190,7 @@ export function createResultPanel(app) {
     showPreview(frame, d);
     $("previewDetails").open = true;
     showFlags(d.flags);
-    $("qualityText").textContent = d.quality?.suggestedMarks
-      ? `Có ${d.quality.suggestedMarks} gợi ý màu cam trong bài làm.`
-      : "";
+    $("qualityText").textContent = describeQuality(d);
     if (committed) finishAutoResult();
     else {
       renderGrade(d.a, true);
@@ -169,6 +201,7 @@ export function createResultPanel(app) {
   }
 
   function mount() {
+    redrawZoom = mountSheetViewer();
     history();
     $("record").onclick = () => {
       if (!state.last || !state.cloudFresh)
@@ -181,7 +214,7 @@ export function createResultPanel(app) {
         state.records = next;
         history();
         $("record").disabled = true;
-        $("history").textContent += " Đã lưu bài vừa chấm.";
+        setStatus($("guide"), "Đã lưu kết quả bài vừa chấm.", "ok");
       }
     };
     $("csv").onclick = () => {
@@ -259,6 +292,7 @@ export function createResultPanel(app) {
         state.reviewPending = !!state.recognized;
         state.last = null;
         $("record").disabled = true;
+        paintCorrections(a, null);
         $("report").textContent = "Đáp án số chưa hợp lệ.";
         return;
       }

@@ -1,11 +1,11 @@
+import { iiQuestion } from "../data/exams.js";
+
 // Preserve physical positions. Never score a shorter number after a disputed digit.
 export function assemble22(cols) {
   const start = cols.findIndex((t) => t.value);
   const last = cols.reduce((q, t, i) => (t.value ? i : q), -1);
   const interior = cols.some((t, i) => !t.value && start < i && i < last);
-  const ambiguous = cols.some(
-    (t, i) => t.disputed || (!t.value && (t.options.length > 1 || (t.options.length && i < last))),
-  );
+  const ambiguous = cols.some((t) => t.disputed || (!t.value && t.options.length > 0));
   return {
     value: interior || ambiguous ? "" : cols.map((t) => t.value).join(""),
     interior,
@@ -53,9 +53,11 @@ export function reconcile(local, global) {
       (c) => c.label === a.label && !marks.some((v) => v.row === c.row && v.col === c.col),
     );
     const numeric = a.grid >= 5 && a.grid <= 8;
-    const sameReading =
-      !numeric ||
-      local.columns22[a.grid - 5][a.col].value === global.columns22[a.grid - 5][a.col].value;
+    const field = a.grid < 2 ? "i" : "ii";
+    const index = a.grid < 2 ? a.grid * 10 + a.row : iiQuestion(a.grid) * 4 + a.row;
+    const sameReading = numeric
+      ? local.columns22[a.grid - 5][a.col].value === global.columns22[a.grid - 5][a.col].value
+      : local.a[field][index] === global.a[field][index];
     if (a.state === "uncertain" && !extra.length && a.index === b.index && sameReading) continue;
     if (!b.risk && b.state === "uncertain") {
       if (
@@ -76,6 +78,11 @@ export function reconcile(local, global) {
     a.state = "uncertain";
     a.risk = "registration";
     if (numeric) changed.add(mergeColumn(local, global, a));
+    else if (!sameReading) {
+      // A differing registration can reveal a second fill under a previously green mark.
+      local.a[field][index] = "";
+      a.index = -1;
+    }
   }
   for (const q of changed) {
     const prefix = "III – câu " + (q + 1) + " ";

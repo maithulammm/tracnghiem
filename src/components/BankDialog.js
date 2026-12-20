@@ -50,7 +50,7 @@ export function createBankDialog(app) {
   }
   function syncCurrentLabel() {
     const ready = state.freshness[profile($("grade").value).branch];
-    syncLabel(ready ? "Đã đồng bộ Firebase" : "Chưa đồng bộ môn đang chọn", ready ? "ok" : "warn");
+    syncLabel(ready ? "Đã đồng bộ" : "Chưa đồng bộ môn đang chọn", ready ? "ok" : "warn");
   }
   function setBusy(v) {
     state.syncBusy = v;
@@ -108,6 +108,7 @@ export function createBankDialog(app) {
         state.last = null;
         $("record").disabled = true;
         if (state.recognized) app.results.renderGrade(read("a"), true);
+        app.camera.refreshStill();
       }
       app.exam.updateSelection(false);
       if (branch !== profile($("grade").value).branch) syncCurrentLabel();

@@ -1,59 +1,156 @@
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
+  main,
+  .topbar {
+    width: calc(100% - 36px);
+  }
   main {
-    display: block;
-    width: 100%;
-    padding: 0 14px max(22px, env(safe-area-inset-bottom));
+    gap: 16px;
+    padding-block: 20px;
+    grid-template-columns: minmax(308px, 37%) minmax(0, 1fr);
   }
-  header {
-    padding: 14px 0 12px;
-    margin: 0 0 14px;
+  main > .setup,
+  #result {
+    padding-inline: 17px;
   }
-  .brand {
-    gap: 8px;
+  .tools {
+    gap: 5px;
   }
-  .brand-mark {
-    width: 34px;
-    height: 34px;
+  .sync {
+    padding-right: 6px;
   }
-  header h1 {
-    font-size: 24px;
+  .section-head h2 {
+    font-size: 17px;
+    gap: 6px;
   }
-  header p {
-    font-size: 13px;
+  .section-head h2 .icon {
+    width: 20px;
+    height: 20px;
   }
-  .version {
+  .history-tools {
+    gap: 6px;
+  }
+  .history-tools #history {
     font-size: 12px;
   }
-  #selectSection {
-    padding: 0 0 12px;
+  .ii-summary {
+    font-size: 12px;
   }
-  #scanSection {
-    padding: 12px 0 6px;
+  .ii-summary b {
+    font-size: 14px;
   }
-  #result {
-    padding: 14px;
-    margin-top: 10px;
+  .score {
+    font-size: 32px;
   }
-  #cameraDialog {
-    padding: max(8px, env(safe-area-inset-top)) 10px
-      max(10px, env(safe-area-inset-bottom));
-    gap: 6px;
-    min-height: 100dvh;
+  .score small {
+    font-size: 14px;
   }
-  #liveWrap {
-    height: clamp(200px, 45dvh, 500px);
+  .part b {
+    font-size: 19px;
   }
-  #cameraDialog:has(#liveScore:not([hidden])) #liveWrap {
-    height: clamp(175px, 36dvh, 440px);
-  }
-  .grade-picker select {
-    font-size: 16px;
-  }
-  .select-foot #cloudBadge {
+  .part {
     font-size: 13px;
   }
-  #result .score {
-    font-size: 50px;
+}
+@media (max-width: 800px) {
+  main,
+  .topbar {
+    width: min(calc(100% - 28px), 630px);
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 0 max(22px, env(safe-area-inset-bottom));
+  }
+  main > .setup,
+  #result {
+    width: 100%;
+    border-radius: 15px;
+    padding-inline: 16px;
+  }
+  .section-head {
+    min-height: 53px;
+  }
+  .exam-picker {
+    margin-top: 14px;
+    grid-template-columns: minmax(118px, 1fr) minmax(0, 1.5fr);
+    gap: 10px;
+  }
+  .grade-picker select {
+    padding-left: 9px;
+    padding-right: 23px;
+    background-position: right 5px center;
+  }
+  .code-tiles {
+    gap: 5px;
+  }
+  .code-tile {
+    font-size: 15px;
+  }
+  .exam-meta {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3px 6px;
+  }
+  #examSpec {
+    font-size: 12px;
+  }
+  #scanSection {
+    padding-top: 13px;
+  }
+  .student-label,
+  .grade-picker,
+  .code-picker {
+    font-size: 13px;
+  }
+  .scan-actions {
+    margin-top: 16px;
+  }
+  #guide {
+    margin: 6px 0 10px;
+  }
+  .topbar {
+    min-height: 68px;
+  }
+  .brand {
+    gap: 9px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  .brand p {
+    font-size: 12px;
+  }
+  .tools {
+    gap: 2px;
+    font-size: 13px;
+  }
+  .tools button {
+    padding-inline: 8px;
+  }
+  .tools button .icon {
+    width: 16px;
+    height: 16px;
+  }
+  #result:has(#report:empty) #emptySheet {
+    padding: 18px 0 26px;
+  }
+  #emptySheet svg {
+    width: 156px;
+    margin-bottom: 8px;
+  }
+  #emptySheet strong {
+    font-size: 17px;
+  }
+  #emptySheet p {
+    font-size: 14px;
   }
   .learn-cells {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -69,87 +166,238 @@
     bottom: -12px;
   }
   .modal-head h2 {
-    font-size: 21px;
+    font-size: 19px;
   }
-}
-@media (max-width: 360px) {
-  main {
-    padding-inline: 10px;
+  .tools .sync {
+    border: 0;
   }
-  .version {
-    display: none;
-  }
-  .exam-picker,
-  #liveSelect {
-    grid-template-columns: minmax(100px, 1fr) minmax(0, 1.4fr);
-    gap: 6px;
-  }
-  .code-tile {
+  #sheetDialog .modal-head h2 {
     font-size: 15px;
   }
-  .select-foot button {
-    font-size: 14px;
-    padding-inline: 7px;
+}
+@media (max-width: 600px) {
+  .topbar {
+    position: relative;
+    padding-block: 12px;
+    gap: 4px;
   }
-  .scan-actions button {
-    font-size: 16px;
+  .brand p {
+    display: none;
   }
-  .live-score-line strong {
-    font-size: 30px;
+  .topbar .sync {
+    position: absolute;
+    left: 44px;
+    top: 37px;
+    max-width: calc(100% - 45px);
+    padding-right: 0;
   }
-  .live-score-line span {
-    font-size: 13px;
+  .brand h1 {
+    padding-bottom: 16px;
+    font-size: 18px;
   }
-  .ii-grid b {
-    font-size: 17px;
+  #cloudBadge {
+    font-size: 11px;
+    gap: 6px;
+    max-width: 100%;
   }
-  .ii-grid span {
+  .topbar:has(#cloudBadge.warn) {
+    flex-wrap: wrap;
+  }
+  .topbar:has(#cloudBadge.warn) .tools {
+    display: contents;
+  }
+  .topbar:has(#cloudBadge.warn) .brand {
+    margin-right: auto;
+  }
+  .topbar:has(#cloudBadge.warn) h1 {
+    padding-bottom: 0;
+  }
+  .topbar .sync:has(#cloudBadge.warn) {
+    order: 1;
+    position: static;
+    flex: 1 0 100%;
+    max-width: 100%;
+    justify-content: space-between;
+    background: #fff5e4;
+    border-radius: 7px;
+    padding: 3px 8px;
+  }
+  #cloudBadge.warn {
     font-size: 12px;
   }
-  #cameraDialog .cameraOptions {
-    gap: 5px;
+  #cloudBadge::before {
+    width: 6px;
+    height: 6px;
   }
-  .cameraOptions button {
-    font-size: 14px;
+  #refreshCloud.quiet {
+    min-height: 26px;
+    min-width: 28px;
+    padding: 4px;
   }
-  #result {
-    padding: 10px;
+  #refreshCloud.quiet .icon {
+    height: 13px;
+    width: 13px;
+  }
+  .tools .icon {
+    flex-shrink: 0;
+  }
+  .tools button {
+    gap: 6px;
+  }
+  .tools #learnOpen {
+    padding-inline: 6px;
+  }
+  .history-tools {
+    font-size: 12px;
+  }
+  .history-tools #history {
+    font-size: 11px;
+  }
+  .history-tools #csv {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #csv .icon {
+    width: 14px;
+    height: 14px;
+  }
+  #result .score {
+    font-size: 29px;
+  }
+  .part {
+    font-size: 12px;
   }
   .part b {
-    font-size: 23px;
+    font-size: 18px;
+  }
+  .ii-summary {
+    gap: 3px;
+  }
+  .ii-summary span span {
+    display: block;
+  }
+  .ii-summary > span {
+    text-align: center;
+  }
+  .score-meta {
+    font-size: 12px;
+  }
+  .result-actions button {
+    font-size: 13px;
+  }
+  .legend {
+    gap: 4px 9px;
+    font-size: 11px;
+  }
+  .preview-tools {
+    gap: 0;
+    right: -4px;
+    font-size: 12px;
+  }
+  .preview-tools .quiet {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .preview-tools .icon {
+    width: 15px;
+  }
+  #previewDetails summary {
+    font-size: 13px;
+  }
+  #sheetDialog .modal-head button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 418px) {
+  main,
+  .topbar {
+    width: calc(100% - 20px);
+  }
+  main {
+    padding-top: 12px;
+  }
+  #result,
+  main > .setup {
+    padding-inline: 13px;
+  }
+  .history-tools #csv {
+    padding-left: 3px;
+  }
+  .section-head h2 {
+    font-size: 16px;
+  }
+  .tools #learnOpen .icon {
+    display: none;
+  }
+  #previewDetails summary {
+    padding: 12px 0;
+  }
+  .preview-tools .quiet {
+    padding-inline: 4px;
+  }
+  #previewDetails .icon {
+    display: none;
+  }
+  .result-actions {
+    gap: 5px;
+  }
+  .result-actions button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  #result .section-head h2 .icon,
+  #openBank .icon,
+  #examSpec {
+    display: none;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .topbar .sync {
+    left: 41px;
+  }
+  .code-tile {
+    font-size: 14px;
+  }
+  .exam-picker {
+    grid-template-columns: minmax(112px, 1fr) minmax(0, 1.45fr);
+    gap: 5px;
+  }
+  .scan-actions button {
+    font-size: 14px;
+  }
+  #result .score {
+    font-size: 25px;
+  }
+  .score small {
+    font-size: 12px;
+  }
+  .part b {
+    font-size: 16px;
   }
   #key input[type="radio"],
   #answers input[type="radio"] {
     width: 21px;
     height: 21px;
   }
-}
-@media (max-height: 680px) and (max-width: 760px) {
-  #cameraDialog {
-    gap: 4px;
+  #result .section-head {
+    flex-wrap: wrap;
+    padding: 4px 0;
   }
-  #cameraDialog .modal-head h2 {
-    font-size: 20px;
+  .preview-tools {
+    font-size: 11px;
   }
-  #liveWrap {
-    height: clamp(140px, 38dvh, 240px);
-    min-height: 140px;
+  #previewDetails summary {
+    font-size: 12px;
   }
-  #cameraDialog:has(#liveScore:not([hidden])) #liveWrap {
-    height: clamp(135px, 26dvh, 185px);
-    min-height: 135px;
+  .tools #learnOpen {
+    padding-inline: 3px;
   }
-  #liveScore {
-    padding: 3px 0;
-  }
-  .live-score-line strong {
-    font-size: 29px;
-  }
-  #liveScore .ii-title {
-    margin-bottom: 2px;
-  }
-  #liveScore .ii-grid > div {
-    padding: 3px 1px;
+  .tools button {
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -162,7 +410,8 @@
 }
 @media print {
   body {
-    background: #fff;
+    background: white;
+    font-size: 12px;
   }
   main {
     display: block;
@@ -170,16 +419,23 @@
     padding: 0;
   }
   header,
-  section:not(#result),
+  .setup,
   button,
+  .history-tools,
   footer,
-  details#previewDetails,
-  #editDetails {
+  #editDetails,
+  #cameraDialog,
+  .result-actions,
+  .preview-tools,
+  #emptySheet,
+  #qualityText {
     display: none !important;
   }
   #result {
+    display: block;
     border: 0;
     padding: 0;
+    box-shadow: none;
   }
   #result .score-wrap {
     background: white;
@@ -189,9 +445,19 @@
   }
   .scroll table {
     min-width: 0;
+    font-size: 11px;
   }
   .scroll {
     overflow: visible;
   }
+  #previewDetails[open] {
+    break-before: page;
+    break-inside: avoid;
+  }
+  #canvas {
+    max-height: 88vh;
+    width: auto;
+    object-fit: contain;
+    border: none;
+  }
 }
-

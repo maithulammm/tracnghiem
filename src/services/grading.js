@@ -4,6 +4,7 @@ import { normalizeShort, shortCorrect, shortKeyLabel, shortOptions } from "../ut
 function calculate(a, k, grade = "6") {
   let cfg = profile(grade),
     p = [0, 0, 0],
+    partII = [],
     rows = [];
   for (let j = 0; j < 12; j++) {
     let s = a.i[j] === k.i[j] ? 25 : 0;
@@ -20,6 +21,7 @@ function calculate(a, k, grade = "6") {
     }
     let s = [0, 10, 25, 50, 100][n];
     p[1] += s;
+    partII.push(s / 100);
     rows.push([
       "II – " + (q + 1),
       a.ii
@@ -37,6 +39,7 @@ function calculate(a, k, grade = "6") {
     rows.push(["III – " + (j + 1), a.iii[j], shortKeyLabel(k.iii[j], grade, j), s / 100, ""]);
   }
   return {
+    partII,
     p: p.map((x) => x / 100),
     total: p.reduce((x, y) => x + y, 0) / 100,
     rows,

@@ -1,9 +1,11 @@
 /* Camera remains inline in Safari. All canvas/video layers share the same box. */
-body.camera-active #selectSection,
-body.camera-active #scanSection,
+body.camera-active .setup,
 body.camera-active #result,
 body.camera-active header {
   display: none;
+}
+body.camera-active {
+  background: var(--paper);
 }
 body.camera-active main {
   display: block;
@@ -18,7 +20,7 @@ body.camera-active main {
   gap: 7px;
   padding: 12px;
   min-height: 100vh;
-  min-height: 100dvh;
+  height: 100dvh;
   background: var(--paper);
 }
 #cameraDialog .modal-head {
@@ -80,30 +82,47 @@ body.camera-active main {
   text-align: right;
   min-width: 0;
 }
+#liveSelect {
+  grid-template-columns: minmax(118px, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
+}
+#liveSelect .code-tiles {
+  gap: 5px;
+}
 #liveScore .ii-summary {
-  margin: 4px 0 0;
-}
-#liveScore .ii-title {
+  margin-top: 6px;
+  gap: 4px;
+  padding: 5px;
   font-size: 12px;
-  margin: 0 0 4px;
 }
-#liveScore .ii-grid > div {
-  padding: 4px 1px;
+#liveScore .ii-summary b {
+  font-size: 14px;
 }
-#liveScore .ii-grid b {
-  font-size: 18px;
-  margin-top: 2px;
+#liveScore .live-score-line strong {
+  font-size: 30px;
+}
+#liveEnlarge {
+  z-index: 6;
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  background: #11172bd9;
+  color: white;
+  border: 1px solid #ffffff6b;
+  min-width: 44px;
+  padding: 9px;
+}
+#liveEnlarge:hover {
+  background: #343a52;
 }
 #liveWrap {
   position: relative;
   isolation: isolate;
   background: #17211f;
-  border-radius: 6px;
+  border-radius: 13px;
   overflow: hidden;
-  flex: 1 0 auto;
+  flex: 1 1 0;
   min-height: 185px;
-  height: clamp(230px, 46vh, 560px);
-  height: clamp(230px, 46dvh, 560px);
 }
 #liveVideo,
 #liveAnnotated,
@@ -160,14 +179,12 @@ body.camera-active main {
 #liveActions button {
   min-height: 44px;
   padding: 7px 4px;
-  font-size: 16px;
+  font-size: 15px;
 }
 #captureBtn {
   grid-column: 1;
   grid-row: 1;
 }
-
-
 
 #liveNext {
   grid-column: 2;
@@ -214,4 +231,130 @@ body.camera-active main {
 }
 .camera-hint {
   display: none;
+}
+
+#liveActions:has(#liveReview[hidden]) #liveSave:disabled {
+  display: none;
+}
+#liveActions:has(#liveReview[hidden]) #liveNext:disabled {
+  display: none;
+}
+#liveActions #liveNext {
+  border-color: var(--line);
+}
+#liveActions #captureBtn {
+  color: var(--blue);
+}
+#liveActions:has(#liveReview[hidden]) #captureBtn {
+  grid-column: 1/-1;
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+#liveLegend {
+  gap: 3px 10px;
+}
+.cameraOptions button,
+.cameraOptions select {
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  #cameraDialog {
+    padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+  #cameraDialog .modal-head h2 {
+    font-size: 19px;
+  }
+  #cameraDialog .modal-head button {
+    font-size: 14px;
+  }
+  #cameraDialog #liveSelect .grade-picker,
+  #cameraDialog .code-picker {
+    font-size: 0;
+    gap: 0;
+  }
+  #liveSelect .picker-label {
+    display: none;
+  }
+  #liveSelect .grade-picker select {
+    padding-left: 7px;
+    padding-right: 22px;
+    background-position: right 4px center;
+  }
+  #liveSelect .code-tile {
+    font-size: 15px;
+  }
+  #liveScore .live-score-line span {
+    font-size: 12px;
+  }
+  #liveScore {
+    padding: 0;
+  }
+  #liveScore .ii-summary .ii-title {
+    display: none;
+  }
+  #liveLegend {
+    font-size: 11px;
+  }
+  #cameraStatus {
+    font-size: 13px;
+  }
+  #liveActions button {
+    font-size: 14px;
+  }
+  .cameraOptions {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  #liveLegend {
+    font-size: 10px;
+  }
+  #liveScore .ii-summary b {
+    font-size: 13px;
+  }
+}
+@media (max-height: 710px) {
+  #liveScore .ii-summary {
+    margin-top: 4px;
+    padding-block: 2px;
+  }
+  #liveScore .ii-summary span span {
+    display: inline;
+  }
+  #liveScore .live-score-line strong {
+    font-size: 25px;
+  }
+  #liveWrap {
+    min-height: 184px;
+  }
+  #cameraDialog {
+    gap: 4px;
+  }
+}
+@media (min-width: 800px) and (max-height: 900px) {
+  body.camera-active main {
+    width: min(100%, 1060px);
+  }
+  #cameraDialog {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 41%);
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+    column-gap: 20px;
+    padding: 14px;
+  }
+  #cameraDialog > * {
+    grid-column: 2;
+  }
+  #cameraDialog #liveWrap {
+    grid-column: 1;
+    grid-row: 1/-1;
+  }
+  #liveActions {
+    grid-row: 6;
+  }
+  .cameraOptions {
+    grid-row: 7;
+  }
 }

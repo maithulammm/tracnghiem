@@ -49,10 +49,7 @@ export function createExamPicker(app) {
     state.exam = $("grade").value;
     state.cloudFresh = state.freshness[cfg.branch];
     $("examSpec").textContent =
-      `I: 12 câu / 3đ · II: ${cfg.nII} câu / ${cfg.nII}đ` +
-      (cfg.nIII
-        ? ` · III: ${cfg.nIII} câu / ${(cfg.nIII * cfg.shortPoints) / 100}đ`
-        : " · Không có III");
+      `Phần I · 12 câu　 II · ${cfg.nII} câu` + (cfg.nIII ? `　 III · ${cfg.nIII} câu` : "");
     $("selectedStatus").textContent = b
       ? state.cloudFresh
         ? "Đã có đáp án chuẩn"
@@ -71,7 +68,7 @@ export function createExamPicker(app) {
       if (state.recognized) {
         $("report").textContent = "Mã đề hoặc đáp án đã thay đổi. Hãy kiểm tra rồi chấm lại.";
         app.results.renderGrade(read("a"), state.reviewPending);
-      } else $("report").textContent = "Chưa có bài được chấm.";
+      } else $("report").textContent = "";
     }
     renderCodeTiles("slot", "slotTiles");
     activeSelection = newId;

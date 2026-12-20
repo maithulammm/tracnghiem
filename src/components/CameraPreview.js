@@ -3,7 +3,8 @@ import { dimensions } from "../services/omr-client.js";
 import { state } from "../state/store.js";
 import { id } from "../utils/dom.js";
 import { validEntry } from "../utils/validation.js";
-import { correctionCells, uncertainCell } from "../services/grading.js";
+import { calculate, correctionCells, uncertainCell } from "../services/grading.js";
+import { drawSheetScores } from "../services/sheet-scores.js";
 
 export function paintSnapshot(snap, src, rotation, video) {
   const [vw, vh] = dimensions(video);
@@ -74,8 +75,10 @@ export function drawOverlay(video, overlay, tr, T) {
     ctx.stroke();
   };
   for (let c of d.selected || []) circle(c, c.uncertain ? "#ffad19" : "#16df72");
-  if (state.cloudFresh && validEntry(entry, state.exam))
+  if (state.cloudFresh && validEntry(entry, state.exam)) {
     for (let c of correctionCells(d.a, entry.answers, d.cells || [], state.exam))
       if (!uncertainCell(c, d.flags)) circle(c, "#ff1938", true);
+    drawSheetScores(ctx, d.scoreAnchors, calculate(d.a, entry.answers, state.exam), project);
+  }
   return true;
 }

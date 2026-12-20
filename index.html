@@ -7,8 +7,8 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f4f3ee" />
-    <title>Chấm bài Lịch sử – Địa lí 6–11 · OMR V22.1</title>
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>Chấm bài Lịch sử – Địa lí 6–11 · OMR V22.3</title>
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/layout.css" />
     <link rel="stylesheet" href="./styles/camera.css" />
@@ -17,122 +17,169 @@
     <link rel="stylesheet" href="./styles/review.css" />
   </head>
   <body>
-    <main>
-      <header>
+    <header>
+      <div class="topbar">
         <div class="brand">
           <svg
             class="brand-mark"
-            viewBox="0 0 40 40"
+            viewBox="0 0 44 44"
             fill="none"
             aria-hidden="true"
           >
-            <path
-              d="M9 5h16l6 6v24H9z"
-              stroke="currentColor"
-              stroke-width="1.6"
-            />
-            <path d="M25 5v7h6" stroke="currentColor" stroke-width="1.6" />
-            <circle cx="15" cy="17" r="2.2" stroke="currentColor" />
-            <circle cx="23" cy="17" r="2.2" fill="currentColor" />
-            <circle cx="15" cy="24" r="2.2" fill="currentColor" />
-            <circle cx="23" cy="24" r="2.2" stroke="currentColor" />
-            <path
-              d="m13 31 2 2 5-5"
-              stroke="currentColor"
-              stroke-width="1.7"
+            <rect width="44" height="44" rx="13" fill="currentColor" />
+            <g
+              stroke="white"
+              stroke-width="2.2"
               stroke-linecap="round"
               stroke-linejoin="round"
-            />
+            >
+              <path
+                d="M10 17v-4a3 3 0 0 1 3-3h4m10 0h4a3 3 0 0 1 3 3v4m0 10v4a3 3 0 0 1-3 3h-4m-10 0h-4a3 3 0 0 1-3-3v-4"
+              />
+              <path d="m15 22 5 5 9-10" stroke-width="3" />
+            </g>
           </svg>
           <div>
-            <h1>Chấm bài</h1>
+            <h1>Chấm phiếu</h1>
             <p>Lịch sử &amp; Địa lí · Khối 6–11</p>
           </div>
         </div>
-        <span class="version">OMR 22.1</span>
-      </header>
-      <section id="selectSection" aria-label="Chọn đề thi">
-        <div class="section-head"><h2>Đề thi</h2></div>
-        <div class="exam-picker">
-          <label class="grade-picker" for="grade"
-            >Môn / khối<select id="grade">
-              <optgroup label="THCS – Lịch sử và Địa lí">
-                <option value="6">LS&amp;ĐL 6</option>
-                <option value="7">LS&amp;ĐL 7</option>
-                <option value="8">LS&amp;ĐL 8</option>
-                <option value="9">LS&amp;ĐL 9</option>
-              </optgroup>
-              <optgroup label="THPT – Địa lí">
-                <option value="dl10">Địa lí 10</option>
-                <option value="dl11">Địa lí 11</option>
-              </optgroup>
-              <optgroup label="THPT – Lịch sử">
-                <option value="ls10">Lịch sử 10</option>
-                <option value="ls11">Lịch sử 11</option>
-              </optgroup>
-            </select></label
-          >
-          <div class="code-picker">
-            <span class="picker-label" id="codeLabel">Mã đề</span
-            ><select id="slot" hidden aria-hidden="true" tabindex="-1"></select>
-            <div
-              id="slotTiles"
-              class="code-tiles"
-              role="group"
-              aria-labelledby="codeLabel"
-            ></div>
+        <div class="tools">
+          <div class="sync">
+            <span id="cloudBadge" class="small muted" role="status"></span>
+            <button
+              class="quiet"
+              id="refreshCloud"
+              aria-label="Đồng bộ đáp án"
+              title="Đồng bộ đáp án"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M21 4v6h-6m-12 10v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M3 14l3 4a8.5 8.5 0 0 0 14-3"
+                />
+              </svg>
+            </button>
           </div>
-        </div>
-        <div class="exam-meta">
-          <p id="selectedStatus" class="muted"></p>
-          <p id="examSpec" class="small muted"></p>
-        </div>
-        <div class="select-foot">
-          <button id="openBank">Đáp án</button
-          ><button id="refreshCloud">Đồng bộ</button
-          ><button id="learnOpen">Mẫu OMR</button
-          ><span id="cloudBadge" class="small muted" role="status"></span>
-        </div>
-      </section>
-      <section id="scanSection">
-        <div class="scan-actions">
-          <button id="cameraBtn" class="primary big">
+          <button id="learnOpen" class="quiet">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h4l2-3h4l2 3h4v13H4z" />
-              <circle cx="12" cy="13" r="4" /></svg
-            >Mở camera</button
-          ><button id="galleryBtn" class="big">
+              <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />
+            </svg>
+            Mẫu OMR
+          </button>
+          <button id="openBank">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <circle cx="8" cy="9" r="1.5" />
-              <path d="m3 17 6-5 4 4 3-3 5 5" /></svg
-            >Chọn ảnh
+              <path
+                d="M5 4a2 2 0 0 1 2-2h12v16H7a2 2 0 1 0 0 4h12M5 4v16m13-2v4M9 9l2 2 4-5"
+              />
+            </svg>
+            Đáp án
           </button>
         </div>
-        <input
-          id="photo"
-          type="file"
-          accept="image/*"
-          capture="environment"
-        /><input id="gallery" type="file" accept="image/*" />
-        <details class="scan-more">
-          <summary>Tùy chọn</summary>
-          <label
-            >Họ tên / số phách
-            <input id="student" autocomplete="off" placeholder="Không bắt buộc"
-          /></label>
-          <div class="row">
-            <button id="rescan" disabled>Quét lại ảnh</button
-            ><button id="clear">Bài tiếp theo</button>
+      </div>
+    </header>
+    <main>
+      <div class="setup">
+        <section id="selectSection" aria-label="Chọn đề thi">
+          <div class="section-head">
+            <h2>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M2 12h20"
+                />
+                <path d="M8 8h8m-8 8h6" /></svg
+              >Quét phiếu
+            </h2>
+            <span class="version">OMR 22.3</span>
           </div>
-        </details>
-        <p id="guide" class="status" role="status" aria-live="polite">
-          Sẵn sàng quét phiếu.
-        </p>
-      </section>
+          <div class="exam-picker">
+            <label class="grade-picker" for="grade"
+              >Môn / khối<select id="grade">
+                <optgroup label="THCS – Lịch sử và Địa lí">
+                  <option value="6">LS&amp;ĐL 6</option>
+                  <option value="7">LS&amp;ĐL 7</option>
+                  <option value="8">LS&amp;ĐL 8</option>
+                  <option value="9">LS&amp;ĐL 9</option>
+                </optgroup>
+                <optgroup label="THPT – Địa lí">
+                  <option value="dl10">Địa lí 10</option>
+                  <option value="dl11">Địa lí 11</option>
+                </optgroup>
+                <optgroup label="THPT – Lịch sử">
+                  <option value="ls10">Lịch sử 10</option>
+                  <option value="ls11">Lịch sử 11</option>
+                </optgroup>
+              </select></label
+            >
+            <div class="code-picker">
+              <span class="picker-label" id="codeLabel">Mã đề</span
+              ><select
+                id="slot"
+                hidden
+                aria-hidden="true"
+                tabindex="-1"
+              ></select>
+              <div
+                id="slotTiles"
+                class="code-tiles"
+                role="group"
+                aria-labelledby="codeLabel"
+              ></div>
+            </div>
+          </div>
+          <div class="exam-meta">
+            <p id="selectedStatus" class="muted"></p>
+            <p id="examSpec" class="small muted"></p>
+          </div>
+        </section>
+        <section id="scanSection" aria-label="Quét bài làm">
+          <label class="student-label" for="student"
+            >Họ tên hoặc số phách <span> (tuỳ chọn)</span></label
+          >
+          <div class="student-input">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+            </svg>
+            <input
+              id="student"
+              autocomplete="off"
+              placeholder="Nhập thông tin học sinh"
+            />
+          </div>
+          <div class="scan-actions">
+            <button id="cameraBtn" class="primary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"
+                />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              Mở camera
+            </button>
+            <button id="galleryBtn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="8" cy="9" r="1.5" />
+                <path d="m4 17 5-4 4 4 3-3 5 5" />
+              </svg>
+              Chọn ảnh
+            </button>
+          </div>
+          <input
+            id="photo"
+            type="file"
+            accept="image/*"
+            capture="environment"
+          />
+          <input id="gallery" type="file" accept="image/*" />
+          <p id="guide" class="status" role="status" aria-live="polite">
+            Sẵn sàng quét phiếu.
+          </p>
+        </section>
+      </div>
       <section id="cameraDialog" hidden aria-label="Camera quét trực tiếp">
         <div class="modal-head">
-          <h2>Quét bài</h2>
+          <h2>Quét phiếu</h2>
           <button id="closeCamera">Đóng ×</button>
         </div>
         <p id="cameraStatus" class="status" role="status" aria-live="polite">
@@ -198,11 +245,21 @@
             role="img"
             aria-label="Ảnh phiếu đã giữ, kèm các vòng đánh dấu"
           ></canvas>
+          <button
+            id="liveEnlarge"
+            hidden
+            aria-label="Phóng to phiếu đã chụp"
+            title="Phóng to"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+            </svg>
+          </button>
         </div>
-        <p id="liveLegend" hidden>
-          <span class="ok">Xanh: ô đã đọc</span> ·
-          <span class="bad">Đỏ: đáp án đúng</span> ·
-          <span class="warn">Cam: cần kiểm tra</span>
+        <p id="liveLegend" class="legend" hidden>
+          <span class="ok">Ô đã đọc</span
+          ><span class="bad">Điểm và đáp án đúng</span
+          ><span class="warn">Cần soát</span>
         </p>
         <div id="liveActions">
           <button id="captureBtn" hidden disabled>Chụp ảnh</button
@@ -219,34 +276,183 @@
           ><select id="cameraSelect" aria-label="Chọn camera"></select>
         </div>
       </section>
-      <section id="result">
-        <div class="section-head"><h2>Kết quả</h2></div>
-        <div id="report" aria-live="polite">Chưa có bài được chấm.</div>
-        <p id="qualityText" class="muted small"></p>
+      <section id="result" aria-label="Kết quả chấm">
+        <div class="section-head">
+          <h2>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M15 3h3a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"
+              />
+              <rect x="9" y="2" width="6" height="4" rx="1.5" />
+              <path d="m8 14 3 3 5-7" /></svg
+            >Kết quả chấm
+          </h2>
+          <div class="history-tools">
+            <span id="history" class="muted small" role="status"></span>
+            <button class="quiet" id="csv" title="Xuất lịch sử chấm ra CSV">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"
+                /></svg
+              >Xuất CSV
+            </button>
+          </div>
+        </div>
+        <div id="emptySheet">
+          <svg viewBox="0 0 240 158" aria-hidden="true" fill="none">
+            <ellipse cx="120" cy="82" rx="97" ry="63" fill="#f5f5ff" />
+            <g stroke="#b7baf6" stroke-width="2" stroke-linecap="round">
+              <path d="M30 45h10m-5-5v10m164 58h10m-5-5v10M182 20h6m-3-3v6" />
+              <circle cx="47" cy="113" r="3" />
+              <circle cx="216" cy="68" r="2" />
+            </g>
+            <g transform="rotate(8 120 80)">
+              <rect
+                x="83"
+                y="21"
+                width="84"
+                height="117"
+                rx="7"
+                stroke="#c7ccff"
+                fill="#e8eaff"
+                stroke-width="1.5"
+              />
+            </g>
+            <g transform="rotate(-7 120 80)">
+              <rect
+                x="76"
+                y="17"
+                width="85"
+                height="115"
+                rx="7"
+                stroke="#a7aff4"
+                fill="white"
+                stroke-width="1.8"
+              />
+              <path
+                d="M88 32h37M88 39h26"
+                stroke="#9098e8"
+                stroke-linecap="round"
+                stroke-width="3.4"
+              />
+              <path
+                d="M88 50h61m-61 64h61"
+                stroke="#dedff9"
+                stroke-width="1.5"
+              />
+              <g id="bubbleLine" stroke="#b8bfdd" stroke-width="1.5">
+                <path d="M87 62h6" stroke-linecap="round" stroke-width="2.5" />
+                <circle cx="103" cy="62" r="3.6" />
+                <circle cx="117" cy="62" r="3.6" />
+                <circle cx="131" cy="62" r="3.6" />
+                <circle cx="145" cy="62" r="3.6" />
+              </g>
+              <use href="#bubbleLine" y="13" />
+              <use href="#bubbleLine" y="26" />
+              <use href="#bubbleLine" y="39" />
+              <g fill="#6266d9">
+                <circle cx="117" cy="62" r="4.3" />
+                <circle cx="145" cy="75" r="4.3" />
+                <circle cx="103" cy="88" r="4.3" />
+                <circle cx="131" cy="101" r="4.3" />
+              </g>
+            </g>
+            <path
+              d="M57 60V47q0-5 5-5h11m97 0h11q5 0 5 5v13m0 42v12q0 5-5 5h-11m-97 0H62q-5 0-5-5v-12"
+              stroke="#5959d9"
+              stroke-linecap="round"
+              stroke-width="3"
+            />
+            <rect
+              x="51"
+              y="72"
+              width="141"
+              height="11"
+              rx="5"
+              fill="#8880fa"
+              opacity=".12"
+            />
+            <path
+              d="M53 78h137"
+              stroke="#7772f1"
+              stroke-linecap="round"
+              stroke-width="2.2"
+            />
+            <circle
+              cx="164"
+              cy="39"
+              r="18"
+              fill="#16a486"
+              stroke="white"
+              stroke-width="3"
+            />
+            <path
+              d="m157 39 5 5 9-10"
+              stroke="white"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <strong>Chưa có phiếu nào</strong>
+          <p>Mở camera hoặc chọn ảnh để xem điểm ngay trên phiếu.</p>
+        </div>
+        <div id="report" aria-live="polite"></div>
         <div id="flags" class="warn"></div>
         <details id="previewDetails" hidden>
-          <summary>Phiếu đã chấm</summary>
-          <p class="muted small">
-            <span style="color: #17653e">● Ô đã đọc</span> ·
-            <span style="color: #b00020">○ Đáp án đúng cần sửa</span> ·
-            <span style="color: #98520b">● Cần kiểm tra</span>
+          <summary>Phiếu bài làm</summary>
+          <div class="preview-tools">
+            <button class="quiet" id="rescan" disabled>Quét lại</button>
+            <button class="quiet" id="savePhoto" disabled>Tải ảnh</button>
+            <button class="quiet" id="enlarge">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m16 16 5 5M7 10h6m-3-3v6" /></svg
+              >Phóng to
+            </button>
+          </div>
+          <canvas
+            id="canvas"
+            width="768"
+            height="1024"
+            hidden
+            role="img"
+            aria-label="Phiếu bài làm và điểm từng phần"
+          ></canvas>
+          <p class="legend">
+            <span class="ok">Ô đã đọc</span
+            ><span class="bad">Điểm và đáp án đúng</span
+            ><span class="warn">Cần soát</span>
           </p>
-          <canvas id="canvas" width="768" height="1024" hidden></canvas>
+          <p id="qualityText" class="muted small"></p>
         </details>
-        <div class="row">
-          <button id="record" class="green" disabled>Lưu kết quả</button
-          ><button id="csv">Xuất CSV</button
-          ><button id="printBtn">In kết quả</button>
+        <div class="result-actions">
+          <button id="printBtn">In kết quả</button>
+          <button id="clear">Bài tiếp</button>
+          <button id="record" class="primary" disabled>Lưu kết quả</button>
         </div>
-        <p id="history" class="muted small"></p>
         <details id="editDetails">
-          <summary>Kiểm tra đáp án</summary>
+          <summary>Nhập hoặc sửa bài làm</summary>
           <p class="muted small">Có thể sửa đáp án rồi bấm Cập nhật điểm.</p>
           <div id="answers"></div>
           <button id="mark" class="primary">Cập nhật điểm</button
           ><button id="learnReview" type="button" disabled>Góp mẫu OMR</button>
         </details>
       </section>
+      <dialog id="sheetDialog" aria-labelledby="zoomTitle">
+        <div class="modal-head">
+          <h2 id="zoomTitle">Phiếu bài làm</h2>
+          <button id="zoomToggle">Vừa màn hình</button>
+          <button id="zoomClose">Đóng ×</button>
+        </div>
+        <div class="sheet-scroll">
+          <canvas
+            id="zoomCanvas"
+            role="img"
+            aria-label="Phiếu phóng to"
+          ></canvas>
+        </div>
+      </dialog>
       <dialog id="bankDialog">
         <div class="modal-head">
           <h2>Ngân hàng đáp án</h2>

@@ -24,6 +24,8 @@ import {
   v20GroupScores,
 } from "./classifier.js";
 import { frameSource } from "./frame.js";
+import { hasCoreInk, onlyPrintedRims } from "./ink-check.js";
+import { scoreAnchors } from "../services/sheet-scores.js";
 
 // Create radial kernels once per region instead of re-running thousands of hypot calls per bubble.
 function radialKernel(r, integer = false) {
@@ -195,8 +197,26 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
         .filter((c) => c.norm >= 0.2 && c.v >= 12 && c.v >= lead.v * 0.32);
       let risk = null;
       let emit = (state, chosen, reason, others = [], rescued = false) => {
+        // Apply to every path that can accept a mark, including model rescues.
+        // This check can request review but never promote an answer to green.
+        if (state === "mark" || state === "suggest") {
+          const traces = o.filter((c) => c.i !== chosen.i && hasCoreInk(c, g, w, h));
+          if (traces.length) {
+            risk = "multiple";
+            state = "uncertain";
+            others = [...new Set([...others, ...traces])];
+            rescued = false;
+            reason =
+              "nhiều ô có nét tô (" +
+              [chosen, ...traces].map(symbolName).join(" + ") +
+              "), cần đối chiếu";
+          }
+        }
+        const suggested = state === "suggest";
+        if (suggested) state = "uncertain";
         decisions.push({
           grid: j,
+          row: first.row,
           col: first.col,
           risk,
           label,
@@ -217,40 +237,28 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
           for (let c of [chosen, ...others])
             if (c) selected.push({ ...c, uncertain: true, grid: j, label });
         }
-        return -1;
+        return suggested ? chosen.i : -1;
       };
       // Auxiliary predictions are orange until manually reviewed.
+      function symbolName(c) {
+        const ch = symbolOf(c);
+        return ch === "," ? "dấu phẩy" : ch === "-" ? "dấu trừ" : ch;
+      }
+      function suggest(c, kind, others, model) {
+        const extra = [...new Set(others)].filter((v) => v && v.i !== c.i);
+        const result = emit("suggest", c, "gợi ý " + symbolName(c) + " (" + kind + ")", extra);
+        if (result >= 0) {
+          stats.suggested++;
+          if (model) stats[model]++;
+        }
+        return result;
+      }
       function unresolved(chosen, reason, others = []) {
         const alt = propose21(cells, g, w, h);
         if (alt?.risk) risk = alt.risk;
         if (!alt) return emit("uncertain", chosen, reason, others);
         const c = o.find((v) => v.i === alt.index);
-        const symbol =
-          j < 2
-            ? "ABCD"[c.col]
-            : isII
-              ? "ĐS"[c.col]
-              : c.row === -2
-                ? "-"
-                : c.row === -1
-                  ? ","
-                  : String(c.row);
-        const extra = [chosen, ...others].filter(
-          (x, i, a) => x && x.i !== c.i && a.findIndex((y) => y?.i === x.i) === i,
-        );
-        stats.suggested++;
-        stats.suggested21++;
-        emit(
-          "uncertain",
-          c,
-          "gợi ý " +
-            (symbol === "," ? "dấu phẩy" : symbol === "-" ? "dấu trừ" : symbol) +
-            " (" +
-            alt.kind +
-            ")",
-          extra,
-        );
-        return c.i;
+        return suggest(c, alt.kind, [chosen, ...others], "suggested21");
       }
       // Only revisit unresolved competing marks. Never resolve fully blank, faint-only,
       // or similarly dark marks by forced choice; keep all such warnings visible.
@@ -295,40 +303,13 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
           c.prob >= 0.9 &&
           rival.every((x) => x.v < c.v * 0.5)
         ) {
-          // A suggestion is still orange. The pre-existing automatic grading flow
-          // uses the suggested answer but never treats it as teacher-verified training.
-          const symbol =
-            j < 2
-              ? "ABCD"[c.col]
-              : isII
-                ? "ĐS"[c.col]
-                : c.row === -2
-                  ? "-"
-                  : c.row === -1
-                    ? ","
-                    : String(c.row);
-          stats.suggested++;
-          stats.suggested20++;
-          emit(
-            "uncertain",
-            c,
-            "gợi ý " +
-              (symbol === "," ? "dấu phẩy" : symbol === "-" ? "dấu trừ" : symbol) +
-              " (có nét tô ở nhiều ô)",
-            [first, ...others].filter(
-              (x, i, a) => x.i !== c.i && a.findIndex((y) => y.i === x.i) === i,
-            ),
-          );
-          return c.i;
+          return suggest(c, "có nét tô ở nhiều ô", [first, ...others], "suggested20");
         }
         const seen = [...new Set([first, ...others].map((c) => c.i))].map((i) =>
           o.find((c) => c.i === i),
         );
         seen.sort((a, b) => (sec === 2 ? a.row - b.row : a.col - b.col));
-        const names = seen.map((c) => {
-          const ch = symbolOf(c);
-          return ch === "," ? "dấu phẩy" : ch === "-" ? "dấu trừ" : ch;
-        });
+        const names = seen.map(symbolName);
         return unresolved(first, "nhiều ô có nét tô (" + names.join(" · ") + ")", others);
       }
       // Check strong secondary strokes displaced from the assumed center.
@@ -386,6 +367,11 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
           return emit("uncertain", first, "nền tối, nét không đều ở ô " + symbolOf(first));
       }
       if (o.every(empty)) {
+        const weak = o.filter((c) => hasCoreInk(c, g, w, h));
+        if (weak.length) {
+          risk = "faint";
+          return emit("uncertain", weak[0], "nét rất nhạt trong ô, cần đối chiếu", weak.slice(1));
+        }
         if (lead.gain > 1.18 && lead.norm >= 0.6 && lead.v >= 8)
           return emit("uncertain", lead, "nét tô dưới vùng tối");
         let suspect = o.find((c) => c.aux >= 0.8);
@@ -396,6 +382,7 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
         }
         return emit("empty", null);
       }
+      if (onlyPrintedRims(o, g, w, h)) return emit("empty", null);
       if (first.prob >= 0.9 && first.v >= 20) {
         if (rivals.length) return reviewCompeting(rivals);
         // In darker areas, a competitive second mark may have been hidden by the old threshold.
@@ -432,26 +419,7 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
         first.v >= 15 &&
         o.slice(1).every((c) => c.aux < 0.1 && c.v < Math.max(12, first.v * 0.32))
       ) {
-        let symbol =
-          j < 2
-            ? "ABCD"[first.col]
-            : isII
-              ? "ĐS"[first.col]
-              : first.row === -2
-                ? "-"
-                : first.row === -1
-                  ? ","
-                  : String(first.row);
-        stats.suggested++;
-        emit(
-          "uncertain",
-          first,
-          "gợi ý " +
-            (symbol === "," ? "dấu phẩy" : symbol === "-" ? "dấu trừ" : symbol) +
-            " (nét tô nhạt)",
-          rivals,
-        );
-        return first.i;
+        return suggest(first, "nét tô nhạt", rivals);
       }
       // V19: only re-examine uncertain short-answer cells. Keep V16 and
       // previously confident choices unchanged; require separation from alternatives.
@@ -462,18 +430,7 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
         first.v >= 15 &&
         o.slice(1).every((c) => c.aux < 0.1 && c.aux19 < 0.15 && c.v < Math.max(12, first.v * 0.32))
       ) {
-        let symbol = first.row === -2 ? "-" : first.row === -1 ? "," : String(first.row);
-        stats.suggested++;
-        stats.suggested19++;
-        emit(
-          "uncertain",
-          first,
-          "gợi ý " +
-            (symbol === "," ? "dấu phẩy" : symbol === "-" ? "dấu trừ" : symbol) +
-            " (nét tô nhạt)",
-          rivals,
-        );
-        return first.i;
+        return suggest(first, "nét tô nhạt", rivals, "suggested19");
       }
       if (rivals.length) risk = "multiple";
       return unresolved(first, "nét tô nhạt hoặc vết tẩy", rivals);
@@ -696,11 +653,12 @@ function recognizeGray(
   best.q.suggestedV21 = d.stats.suggested21;
   best.q.modelDisagreements = d.stats.disagree;
   let answers = [...d.a.i, ...d.a.ii, ...d.a.iii];
-  if (!answers.some(Boolean))
+  if (!answers.some(Boolean) && !d.selected.length)
     d.flags.push("Không thấy đáp án đã tô. Hãy xác nhận nếu đây thực sự là phiếu trắng.");
   return {
     ...d,
     quality: best.q,
+    scoreAnchors: scoreAnchors(local.f, nII, nIII),
     trackPoints: best.r.good.map((a) => ({ x: a.x, y: a.y, section: a.section, s: a.s })),
     outline: [
       [56, 320],
@@ -735,6 +693,8 @@ function recognizeAdaptive(g, options = {}) {
           if (c.r) c.r *= Math.sqrt(1 - f);
         }
         d.outline = d.outline.map((p) => [p[0], y(p[1])]);
+        for (const anchor of d.scoreAnchors)
+          anchor.points = anchor.points.map(([x, v]) => [x, y(v)]);
       }
       return d;
     } catch (e) {
