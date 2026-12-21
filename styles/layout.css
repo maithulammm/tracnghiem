@@ -30,9 +30,9 @@ main,
 }
 .brand-mark {
   display: block;
-  width: 156px;
+  width: 138px;
   height: auto;
-  border-radius: 10px;
+  flex-shrink: 0;
 }
 .tools {
   gap: 12px;
