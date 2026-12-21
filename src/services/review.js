@@ -86,6 +86,45 @@ function reviewCells21(d, answers, confirmed = false) {
 function hasUnreviewedFlags() {
   return pending21().length > 0;
 }
+// Keep review hints separate from the marked cells and the graded answers.
+export function reviewHint(d, item, exam = state.exam) {
+  const hints = new Map();
+  for (const { label, hint } of d.reviewHints || []) {
+    const info = warningInfo21(label, exam);
+    if (info?.key === item.key) hints.set(info.col, hint);
+  }
+  if (!hints.size) return null;
+  if (item.sec !== "III") {
+    const value = hints.get(-1);
+    if (!(item.sec === "I" ? ["A", "B", "C", "D"] : ["Đ", "S"]).includes(value)) return null;
+    const choice = value === "Đ" ? "Đúng" : value === "S" ? "Sai" : value;
+    return { message: "Nét rõ hơn ở ô " + choice + ". Kiểm tra cả nét còn lại.", value, choice };
+  }
+  const cols = d.columns22?.[item.q];
+  if (cols?.length !== 4) return null;
+  const notes = [],
+    proposed = [];
+  let complete = true;
+  for (const [i, c] of cols.entries()) {
+    const hint = hints.get(i);
+    if (c.disputed) return null;
+    if (hint === undefined) {
+      if ((!c.value && c.options.length) || c.options.length > 1) complete = false;
+      proposed.push(c);
+      continue;
+    }
+    if (c.value || (hint && !c.options.includes(hint))) return null;
+    // Do not offer a shortened number when a column may be blank.
+    if (!hint) complete = false;
+    const word = hint === "," ? "dấu phẩy" : hint === "-" ? "dấu trừ" : hint;
+    notes.push("Cột " + (i + 1) + (word ? " có nét rõ hơn ở " + word : " có thể để trống"));
+    proposed.push({ value: hint, options: [] });
+  }
+  if (!notes.length) return null;
+  const options = complete ? options22(proposed) : [];
+  const value = options.length === 1 ? options[0] : null;
+  return { message: notes.join(" · ") + ".", value, choice: value };
+}
 // Options come only from visible strokes in this question. Never consult the key.
 function options22(columns) {
   if (columns?.length !== 4) return [];

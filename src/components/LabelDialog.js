@@ -222,7 +222,7 @@ export function createLabelDialog(app) {
           let id = await groupId(g),
             payload = {
               schema: LEARN_SCHEMA,
-              sourceModel: "V22.1-Verified-Learning",
+              sourceModel: "V22.4-Verified-Learning",
               sheet: labelSession.sheet,
               section: g.section,
               reason: g.flagged ? "warning" : g.changed ? "correction" : "verified-normal",

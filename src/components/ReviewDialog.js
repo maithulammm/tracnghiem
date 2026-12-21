@@ -1,6 +1,12 @@
 import { $, id, setStatus } from "../utils/dom.js";
 import { state } from "../state/store.js";
-import { cellsFor21, options22, pending21, reviewGroups21 } from "../services/review.js";
+import {
+  cellsFor21,
+  options22,
+  pending21,
+  reviewGroups21,
+  reviewHint,
+} from "../services/review.js";
 import { form, normalizeDecimalField, read } from "./AnswerForm.js";
 import { MAX_SHORT_LENGTH, normalizeShort, validEntry, validShort } from "../utils/validation.js";
 
@@ -142,6 +148,26 @@ export function createReviewDialog(app) {
     for (const btn of $("rqCandidates22").children)
       btn.setAttribute("aria-pressed", String(btn.textContent === $("rqShort").value));
   }
+  function showReviewHint(item, value) {
+    const hint = value ? null : reviewHint(quick21.source, item);
+    const box = $("rqHint"),
+      use = $("rqUseHint");
+    box.hidden = !hint;
+    use.onclick = null;
+    if (!hint) return;
+    $("rqHintText").textContent = hint.message;
+    use.hidden = !hint.value;
+    if (!hint.value) return;
+    use.textContent = "Chọn " + hint.choice;
+    use.onclick = () => {
+      if (quick21?.items[quick21.idx] !== item) return;
+      if (item.sec === "III") {
+        $("rqShort").value = hint.value;
+        highlightReading22();
+      } else setQuickOption21(hint.value);
+      setStatus($("rqStatus"), "Kiểm tra lại rồi bấm Áp dụng để cập nhật điểm.");
+    };
+  }
   function drawReview21() {
     const { items, idx } = quick21,
       item = items[idx],
@@ -178,6 +204,7 @@ export function createReviewDialog(app) {
       setQuickOption21(value);
     }
     showReadings22(item, value);
+    showReviewHint(item, value);
     setStatus($("rqStatus"), "");
     $("rqApply").textContent = idx < items.length - 1 ? "Áp dụng và tiếp" : "Áp dụng";
     drawArea21();

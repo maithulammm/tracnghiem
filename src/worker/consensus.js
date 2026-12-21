@@ -46,6 +46,7 @@ export function reconcile(local, global) {
   const changed = new Set();
   for (const [k, a] of local.decisions.entries()) {
     const b = global.decisions[k];
+    if (a.hint !== b.hint) a.hint = undefined;
     if (a.state === b.state && (a.state === "empty" || (a.state === "mark" && a.index === b.index)))
       continue;
     const marks = local.selected.filter((c) => c.label === a.label);
@@ -77,6 +78,7 @@ export function reconcile(local, global) {
     local.selected.push(...extra.map((c) => ({ ...c, uncertain: true })));
     a.state = "uncertain";
     a.risk = "registration";
+    a.hint = undefined;
     if (numeric) changed.add(mergeColumn(local, global, a));
     else if (!sameReading) {
       // A differing registration can reveal a second fill under a previously green mark.

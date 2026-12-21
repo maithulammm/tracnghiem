@@ -194,13 +194,13 @@ function scores21(features) {
     return 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, z))));
   });
 }
-function propose21(cells, g, w, h) {
+function propose21(cells, detail) {
   if (
     cells.length < 2 ||
     !cells.some((c) => (c.v >= 14 && c.f[2] >= 0.22) || (c.f[2] >= 0.4 && c.f[3] >= 0.15))
   )
     return null;
-  const v = cells.map((c) => inkShape211(patch21(c, g, w, h), c.f, c.nf));
+  const v = cells.map(detail);
   const scores = scores21(v);
   const [j, l] = scores.map((_, i) => i).sort((a, b) => scores[b] - scores[a]);
   const x = v[j],

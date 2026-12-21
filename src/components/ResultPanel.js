@@ -35,7 +35,7 @@ export function createResultPanel(app) {
     const grade = calculate(a, b.answers, state.exam);
     const { p, total, rows } = grade,
       student = $("student").value.trim(),
-      source = state.recognized ? "OMR V22.3" : "Nhập thủ công";
+      source = state.recognized ? "OMR V22.4" : "Nhập thủ công";
     paintCorrections(a, b.answers, grade, provisional);
     const status = provisional
       ? state.cloudFresh

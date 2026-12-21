@@ -8,7 +8,7 @@
     />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f6f7fb" />
-    <title>Chấm bài Lịch sử – Địa lí 6–11 · OMR V22.3</title>
+    <title>Chấm bài Lịch sử – Địa lí 6–11 · OMR V22.4</title>
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/layout.css" />
     <link rel="stylesheet" href="./styles/camera.css" />
@@ -89,7 +89,7 @@
                 <path d="M8 8h8m-8 8h6" /></svg
               >Quét phiếu
             </h2>
-            <span class="version">OMR 22.3</span>
+            <span class="version">OMR 22.4</span>
           </div>
           <div class="exam-picker">
             <label class="grade-picker" for="grade"
@@ -533,6 +533,10 @@
         >
       </div>
       <p class="rq-reason" id="rqReason"></p>
+      <div id="rqHint" hidden>
+        <div><strong>Gợi ý từ nét tô</strong><span id="rqHintText"></span></div>
+        <button type="button" id="rqUseHint"></button>
+      </div>
       <div id="rqOptions" role="group" aria-label="Học sinh đã tô"></div>
       <div id="rqNumber" hidden>
         <div id="rqReadings22" hidden>
@@ -593,27 +597,27 @@
         Mẫu mới được dùng cho lần huấn luyện sau.
       </p>
       <div class="training-snapshot">
-        <b>Mô hình V22.1 · 19/12/2026</b>
+        <b>Gợi ý soát ô cam · V22.4</b>
         <div class="learn-kpis">
           <div><b>4.939</b>Ô đã học</div>
           <div><b>128</b>Lượt phiếu</div>
-          <div><b>502</b>Ô có tô</div>
+          <div><b>508</b>Ô có tô</div>
         </div>
         <details>
           <summary>Dữ liệu và kết quả kiểm tra</summary>
           <p class="small">
-            569 nhóm gồm 502 ô tô và 4.437 ô trống. Đã đối chiếu thêm 7 nhóm
-            Phần III, trong đó 2 nhóm được sửa thành không tô. Một nhóm cũ chưa
-            rõ vẫn được loại khỏi huấn luyện.
+            Mô hình học từ 569 nhóm có nhãn. Một nhóm cũ chưa rõ được loại khỏi
+            huấn luyện. Khi có hai nét tô, ứng dụng có thể gợi ý ô có nét rõ hơn
+            để thầy cô đối chiếu với ảnh.
           </p>
           <p class="small">
-            Khi chạy lại 84 nhóm gần nhất theo nhãn đã sửa, V22 khớp 79 nhóm và
-            V22.1 khớp 80 nhóm. Bốn nhóm còn lại có nhiều nét tô nên ứng dụng
-            báo cam và để trống cột.
+            Trong 40 nhóm giữ riêng từ 6 lượt phiếu, mô hình đưa ra 4 gợi ý mới
+            và cả 4 khớp nhãn. Phép thử dùng ảnh từng ô nên chưa đo được độ
+            chính xác khi quét toàn bộ phiếu.
           </p>
           <p class="small muted">
-            Mẫu tập trung vào các trường hợp khó. Khi chấm, chọn Soát ô cam để
-            đối chiếu ảnh trước khi sửa điểm.
+            Chọn Soát ô cam để kiểm tra. Điểm chỉ thay đổi theo gợi ý mới khi
+            thầy cô chọn đáp án và bấm Áp dụng.
           </p>
         </details>
       </div>
