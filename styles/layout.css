@@ -26,22 +26,13 @@ main,
   min-height: 84px;
 }
 .brand {
-  gap: 13px;
+  margin: 0;
 }
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  color: var(--blue);
-}
-h1 {
-  font-size: 23px;
-  letter-spacing: -0.035em;
-}
-.brand p {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 1px 0 0;
+  display: block;
+  width: 156px;
+  height: auto;
+  border-radius: 10px;
 }
 .tools {
   gap: 12px;

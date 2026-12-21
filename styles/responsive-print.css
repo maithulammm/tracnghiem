@@ -115,18 +115,8 @@
   .topbar {
     min-height: 68px;
   }
-  .brand {
-    gap: 9px;
-  }
   .brand-mark {
-    width: 36px;
-    height: 36px;
-  }
-  h1 {
-    font-size: 20px;
-  }
-  .brand p {
-    font-size: 12px;
+    width: 128px;
   }
   .tools {
     gap: 2px;
@@ -181,36 +171,22 @@
     padding-block: 12px;
     gap: 4px;
   }
-  .brand p {
-    display: none;
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .topbar .tools {
+    display: contents;
   }
   .topbar .sync {
-    position: absolute;
-    left: 44px;
-    top: 37px;
-    max-width: calc(100% - 45px);
-    padding-right: 0;
-  }
-  .brand h1 {
-    padding-bottom: 16px;
-    font-size: 18px;
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    padding: 0 3px;
   }
   #cloudBadge {
     font-size: 11px;
     gap: 6px;
     max-width: 100%;
-  }
-  .topbar:has(#cloudBadge.warn) {
-    flex-wrap: wrap;
-  }
-  .topbar:has(#cloudBadge.warn) .tools {
-    display: contents;
-  }
-  .topbar:has(#cloudBadge.warn) .brand {
-    margin-right: auto;
-  }
-  .topbar:has(#cloudBadge.warn) h1 {
-    padding-bottom: 0;
   }
   .topbar .sync:has(#cloudBadge.warn) {
     order: 1;
@@ -353,11 +329,7 @@
     display: none;
   }
   .brand-mark {
-    width: 32px;
-    height: 32px;
-  }
-  .topbar .sync {
-    left: 41px;
+    width: 116px;
   }
   .code-tile {
     font-size: 14px;
