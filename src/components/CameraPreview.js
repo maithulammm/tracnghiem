@@ -1,3 +1,4 @@
+import { authorized } from "../services/admin.js";
 import { pointInVideo, transformPoint } from "../services/motion.js";
 import { dimensions } from "../services/omr-client.js";
 import { state } from "../state/store.js";
@@ -76,8 +77,9 @@ export function drawOverlay(video, overlay, tr, T) {
   };
   for (let c of d.selected || []) circle(c, c.uncertain ? "#ffad19" : "#16df72");
   if (state.cloudFresh && validEntry(entry, state.exam)) {
-    for (let c of correctionCells(d.a, entry.answers, d.cells || [], state.exam))
-      if (!uncertainCell(c, d.flags)) circle(c, "#ff1938", true);
+    if (authorized() || state.exercise)
+      for (let c of correctionCells(d.a, entry.answers, d.cells || [], state.exam))
+        if (!uncertainCell(c, d.flags)) circle(c, "#ff1938", true);
     drawSheetScores(ctx, d.scoreAnchors, calculate(d.a, entry.answers, state.exam), project);
   }
   return true;

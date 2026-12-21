@@ -13,7 +13,7 @@
     />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f6f7fb" />
-    <title>Chấm phiếu trắc nghiệm · OMR V23.0</title>
+    <title>Chấm phiếu trắc nghiệm · OMR V23.1</title>
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/layout.css" />
     <link rel="stylesheet" href="./styles/camera.css" />
@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="./styles/responsive-print.css" />
     <link rel="stylesheet" href="./styles/review.css" />
     <link rel="stylesheet" href="./styles/admin.css" />
+    <link rel="stylesheet" href="./styles/exercises.css" />
   </head>
   <body>
     <header>
@@ -89,9 +90,29 @@
                 <path d="M8 8h8m-8 8h6" /></svg
               >Quét phiếu
             </h2>
-            <span class="version">OMR 23.0</span>
+            <button id="createExercise">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M12 5v14" /></svg
+              >Tạo phiếu chấm
+            </button>
           </div>
-          <div class="exam-picker">
+          <div id="exerciseTabs" role="group" aria-label="Nguồn phiếu" hidden>
+            <button id="sharedMode" aria-pressed="true">Đề chung</button>
+            <button id="ownMode" aria-pressed="false">Phiếu của tôi</button>
+          </div>
+          <div id="ownPanel" hidden>
+            <label class="grade-picker"
+              >Bài tập trên máy này<select id="ownPick"></select
+            ></label>
+            <p id="ownMeta" class="small muted"></p>
+            <div class="own-actions">
+              <button id="printExercise">In / PDF</button>
+              <button id="editExercise">Sửa</button>
+              <button id="copyExercise">Nhân bản</button>
+              <button id="deleteExercise">Xóa</button>
+            </div>
+          </div>
+          <div class="exam-picker" id="sharedPicker">
             <label class="grade-picker">Môn<select id="subject"></select></label
             ><label class="grade-picker"
               >Khối<select id="grade"></select
@@ -171,6 +192,7 @@
         <p id="cameraStatus" class="status" role="status" aria-live="polite">
           Đang mở camera…
         </p>
+        <p id="liveExercise" hidden></p>
         <div id="liveSelect">
           <label class="grade-picker"
             >Môn<select id="liveSubject"></select></label
@@ -780,6 +802,120 @@
         </div>
       </div>
     </dialog>
+    <dialog id="exerciseDialog" aria-labelledby="exerciseTitle">
+      <div class="modal-head">
+        <div>
+          <span class="ex-step" id="exerciseStep"></span>
+          <h2 id="exerciseTitle">Tạo phiếu chấm</h2>
+        </div>
+        <button id="closeExercise" aria-label="Đóng">Đóng ×</button>
+      </div>
+      <div id="exerciseSetup">
+        <div class="ex-transfer">
+          <button id="importExercise">Mở tệp phiếu</button
+          ><input
+            type="file"
+            id="exFile"
+            hidden
+            accept=".json,application/json"
+          /><button id="exportExercise" hidden>Xuất tệp phiếu</button
+          ><span class="small muted"
+            >Tệp chuyển sang máy khác có chứa đáp án.</span
+          >
+        </div>
+        <div class="ex-card">
+          <label
+            >Tên bài tập<input
+              id="exName"
+              maxlength="56"
+              placeholder="Ví dụ, Ôn tập chương 1"
+              autocomplete="off"
+          /></label>
+          <div class="ex-grid">
+            <label
+              >Môn học<input id="exSubject" maxlength="36" placeholder="Toán"
+            /></label>
+            <label
+              >Lớp<input id="exGrade" maxlength="12" placeholder="6A"
+            /></label>
+            <label>Mã đề<input id="exCode" maxlength="12" /></label>
+          </div>
+          <label
+            >Mẫu giấy<select id="exType">
+              <option value="print">Phiếu A4 tự in</option>
+              <option value="school">Phiếu OMR của trường</option>
+            </select></label
+          >
+          <p class="small muted" id="exHint"></p>
+        </div>
+        <div class="ex-card">
+          <div class="ex-heading">
+            <h3>Cấu trúc và thang điểm</h3>
+            <strong id="exTotal" aria-live="polite"></strong>
+          </div>
+          <p class="small muted">Đặt số câu bằng 0 để bỏ phần đó.</p>
+          <div class="ex-section">
+            <label
+              >I · Trắc nghiệm<input
+                id="exI"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="40" /></label
+            ><label
+              >Điểm mỗi câu<input id="exChoice" inputmode="decimal"
+            /></label>
+          </div>
+          <div class="ex-section">
+            <label
+              >II · Đúng / Sai<input
+                id="exII"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="4" /></label
+            ><span id="exBinaryNote" class="small muted">4 ý mỗi câu</span>
+          </div>
+          <div class="ex-levels" id="exLevels" hidden></div>
+          <div class="ex-section">
+            <label
+              >III · Trả lời ngắn<input
+                id="exIII"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="4" /></label
+            ><label
+              >Điểm mỗi câu<input id="exShort" inputmode="decimal"
+            /></label>
+          </div>
+        </div>
+        <p class="small muted">
+          Phiếu và đáp án chỉ lưu trong trình duyệt này. Ai dùng cùng hồ sơ
+          trình duyệt cũng có thể xem.
+        </p>
+      </div>
+      <div id="exerciseAnswers" hidden>
+        <p id="exerciseSummary"></p>
+        <div id="quickBlock">
+          <label
+            >Nhập nhanh phần I<input
+              id="exQuick"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ví dụ ABCDAB…" /></label
+          ><button id="applyQuick">Điền</button>
+        </div>
+        <p id="exInstructions" class="small muted"></p>
+        <div id="exKey"></div>
+      </div>
+      <div class="ex-actions">
+        <div id="exError" role="alert"></div>
+        <button id="exBack">Quay lại</button
+        ><button class="primary" id="exNext">Nhập đáp án →</button>
+      </div>
+    </dialog>
+    <div id="exercisePaper"></div>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

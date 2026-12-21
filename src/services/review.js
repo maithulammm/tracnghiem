@@ -50,7 +50,7 @@ function cellsFor21(d, item) {
       ? c.grid === 5 + item.q
       : item.sec === "II"
         ? c.grid === iiGrid(item.q) && c.row === item.sub
-        : c.grid === (item.q < 10 ? 0 : 1) && c.row === item.q % 10,
+        : c.grid === (item.q < 10 ? 0 : 1) && c.row === (item.q < 10 ? item.q : item.q - 10),
   );
 }
 

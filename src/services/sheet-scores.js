@@ -38,7 +38,8 @@ export function drawSheetScores(ctx, anchors, grade, project = (x, y) => [x, y])
   if (!grade || !anchors) return;
   for (const { section, question, points } of anchors) {
     const total = question === null;
-    const value = total ? grade.p[section] : grade.partII[question];
+    const value =
+      section === "total" ? grade.total : total ? grade.p[section] : grade.partII[question];
     if (!Number.isFinite(value)) continue;
     const [[x, y], [xx, xy], [yx, yy]] = points.map((p) => project(...p));
     if (![x, y, xx, xy, yx, yy].every(Number.isFinite)) continue;

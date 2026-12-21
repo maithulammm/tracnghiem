@@ -89,7 +89,7 @@ export function createScanPanel(app) {
       state.scanGeneration++;
       cancelJob();
       app.results.resetCurrent({ dropImage: true, dropStudent: true });
-      setStatus($("guide"), "Sẵn sàng scan bài tiếp theo.");
+      setStatus($("guide"), "Sẵn sàng quét bài tiếp theo.");
       $("scanSection").scrollIntoView({ behavior: "smooth", block: "start" });
     };
   }

@@ -1,0 +1,292 @@
+#createExercise,
+#printExercise {
+  color: var(--blue);
+  border-color: #d1d1f5;
+  background: #f5f5ff;
+  font-size: 14px;
+  gap: 5px;
+  min-height: 38px;
+  padding: 8px 10px;
+}
+#createExercise svg {
+  width: 17px;
+  height: 17px;
+}
+#exerciseTabs {
+  display: flex;
+  background: #eff0f6;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 3px;
+  margin-top: 16px;
+}
+#exerciseTabs button {
+  border: 0;
+  flex: auto;
+  min-height: 38px;
+  padding: 6px 5px;
+  font-size: 14px;
+  color: var(--muted);
+  background: transparent;
+}
+#exerciseTabs button[aria-pressed="true"] {
+  color: var(--blue);
+  background: white;
+  box-shadow: 0 2px 5px #26265312;
+}
+#ownPanel {
+  margin-top: 16px;
+  min-width: 0;
+}
+#ownPick {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+#ownMeta,
+#exerciseSummary,
+#liveExercise {
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+#liveExercise {
+  text-align: center;
+  color: inherit;
+  font-weight: 600;
+}
+.own-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.own-actions button {
+  flex: auto;
+  min-height: 38px;
+  font-size: 14px;
+  padding: 7px;
+}
+#deleteExercise {
+  color: var(--red);
+}
+#exerciseDialog {
+  width: min(650px, 96vw);
+  background: var(--bg);
+  border-radius: 18px;
+  padding: 0;
+  scroll-padding-block: 95px;
+}
+#exerciseDialog .modal-head {
+  top: 0;
+  margin: 0;
+  background: white;
+  padding: 14px 20px;
+}
+#exerciseDialog h2 {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+.ex-step {
+  color: var(--blue);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+#exerciseSetup,
+#exerciseAnswers {
+  padding: 16px 20px;
+}
+#exerciseDialog label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+#exerciseDialog :is(input:not([type="radio"]), select) {
+  font-size: 16px;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+.ex-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 13px;
+  margin-bottom: 12px;
+}
+.ex-card p,
+#exerciseSetup > p,
+#exInstructions {
+  margin: 7px 0 0;
+  line-height: 1.5;
+}
+.ex-grid,
+.ex-levels,
+.ex-section {
+  display: grid;
+  gap: 10px;
+  align-items: end;
+  margin: 12px 0;
+  grid-template-columns: minmax(0, 2fr) 1fr 1fr;
+}
+.ex-section {
+  grid-template-columns: 1fr 1fr;
+  margin: 14px 0 0;
+  align-items: center;
+}
+.ex-levels {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 10px 0 0;
+  padding: 12px 10px;
+  background: #f6f7fb;
+  border-radius: 10px;
+}
+.ex-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ex-heading h3,
+#exKey h3 {
+  font-size: 16px;
+  margin: 0;
+}
+#exTotal {
+  color: var(--green);
+  background: #e6f7f1;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.ex-actions {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+#exError {
+  color: var(--red);
+  font-size: 14px;
+  flex-basis: 100%;
+}
+#exError:empty {
+  display: none;
+}
+#exerciseSummary {
+  font-size: 17px;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+#quickBlock {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+#quickBlock label {
+  flex: 1;
+}
+#exKey h3 {
+  margin: 18px 0 10px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--blue);
+}
+#exKey .grid,
+body.using-exercise #answers .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+}
+#exKey :is(th, td) {
+  padding: 6px 2px;
+}
+#exKey .row label {
+  flex: 1 1 100px;
+}
+#exercisePaper {
+  display: none;
+}
+@media (max-width: 520px) {
+  #exerciseDialog .modal-head,
+  #exerciseSetup,
+  #exerciseAnswers,
+  .ex-actions {
+    padding: 12px;
+  }
+  .ex-card {
+    padding: 12px;
+  }
+  .ex-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ex-grid label:first-child {
+    grid-column: span 2;
+  }
+  .ex-levels {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ex-actions button {
+    flex: auto;
+  }
+  #createExercise {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  #selectSection h2 {
+    font-size: 16px;
+    gap: 5px;
+  }
+}
+@media (max-width: 360px) {
+  #selectSection h2 .icon {
+    display: none;
+  }
+}
+@media print {
+  @page worksheet {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  body.printing-exercise {
+    page: worksheet;
+    margin: 0;
+    padding: 0;
+  }
+  body.printing-exercise > :not(#exercisePaper) {
+    display: none !important;
+  }
+  body.printing-exercise #exercisePaper {
+    display: block;
+    page: worksheet;
+    break-inside: avoid;
+  }
+  #exercisePaper svg {
+    display: block;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 194mm;
+    height: auto;
+  }
+}
+
+.ex-transfer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.ex-transfer button {
+  font-size: 13px;
+  min-height: 36px;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+.ex-transfer span {
+  font-size: 12px;
+}

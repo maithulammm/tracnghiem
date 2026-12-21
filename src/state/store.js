@@ -3,6 +3,7 @@ import { hist, safeJSON } from "../utils/storage.js";
 const saved = safeJSON(hist, []);
 const state = {
   exam: "6",
+  exercise: null,
   bank: {},
   synced: null,
   cloudFresh: false,

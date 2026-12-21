@@ -5,7 +5,7 @@ import { state } from "../state/store.js";
 import { cancelJob, normalizeFrame, orientations, runWorker } from "../services/omr-client.js";
 import { validEntry } from "../utils/validation.js";
 import { hasUnreviewedFlags, pending21, reviewGroups21 } from "../services/review.js";
-import { advanceCandidate, captureAdvice } from "../services/capture-quality.js";
+import { aligned, advanceCandidate, captureAdvice } from "../services/capture-quality.js";
 import { frameChanged, makeTrack, matchMotion, signature, toSmall } from "../services/motion.js";
 import { calculate } from "../services/grading.js";
 import { form, read } from "./AnswerForm.js";
@@ -123,7 +123,7 @@ export function createCameraScanner(app) {
   function canAutoCapture(d) {
     return !!(
       d &&
-      d.quality?.inliers >= 34 &&
+      aligned(d.quality) &&
       d.flags.length === 0 &&
       !(d.selected || []).some((c) => c.uncertain)
     );
@@ -265,7 +265,16 @@ export function createCameraScanner(app) {
     if (b && validEntry(b, $("grade").value)) {
       let r = calculate(a, b.answers, $("grade").value);
       $("liveScore").innerHTML =
-        `<div class="live-score-line"><strong>${fmt(r.total)}<small> / ${scale(state.exam)}</small></strong><span>I: ${fmt(r.p[0])}${profile(state.exam).nII ? " · II: " + fmt(r.p[1]) : ""}${profile($("grade").value).nIII ? " · III: " + fmt(r.p[2]) : ""}${pending ? " · Tạm tính" : hasUnreviewedFlags() ? " · Có ô cam" : ""}</span></div>${app.results.partIIHtml(r)}`;
+        `<div class="live-score-line"><strong>${fmt(r.total)}<small> / ${scale(state.exam)}</small></strong><span>${r.p
+          .map((p, i) =>
+            profile(state.exam)[["nI", "nII", "nIII"][i]]
+              ? ["I", "II", "III"][i] + " " + fmt(p)
+              : "",
+          )
+          .filter(Boolean)
+          .join(
+            " · ",
+          )}${pending ? " · Tạm tính" : hasUnreviewedFlags() ? " · Có ô cam" : ""}</span></div>${app.results.partIIHtml(r)}`;
     } else $("liveScore").textContent = "Chưa có đáp án chuẩn";
     $("liveScore").hidden = false;
     $("liveScore").classList.toggle("pending", pending || hasUnreviewedFlags() || !b);
@@ -374,7 +383,7 @@ export function createCameraScanner(app) {
         modeHint: [0, 2, -0.12, 0.12][Math.floor(attempt / Math.max(1, rots.length)) % 4],
       });
       if (run !== cameraRun || rev !== liveRevision || !$("autoToggle").checked) return;
-      if (d.quality.inliers < 34) {
+      if (!aligned(d.quality)) {
         liveFailures++;
         liveCandidate = null;
         track = null;
@@ -432,7 +441,10 @@ export function createCameraScanner(app) {
         track = null;
         hideOverlay();
       }
-      camStatus("Đang tìm phiếu · Giữ đủ ba phần.", "warn");
+      camStatus(
+        state.exercise?.type === "print" ? e.message : "Đang tìm phiếu · Giữ đủ ba phần.",
+        "warn",
+      );
     } finally {
       if (run === cameraRun && rev === liveRevision) {
         liveBusy = false;
@@ -599,7 +611,12 @@ export function createCameraScanner(app) {
       // retry from the main screen. No stale score or auto-restart.
       $("liveSave").disabled = true;
       $("liveLegend").hidden = true;
-      camStatus("Đã giữ ảnh · Chưa đọc được phiếu. Xem chi tiết hoặc chụp lại.", "warn");
+      camStatus(
+        state.exercise?.type === "print"
+          ? $("guide").textContent
+          : "Đã giữ ảnh · Chưa đọc được phiếu. Xem chi tiết hoặc chụp lại.",
+        "warn",
+      );
       return;
     }
     committedRotation = result.rot;

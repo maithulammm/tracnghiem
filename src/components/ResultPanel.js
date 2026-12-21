@@ -37,7 +37,7 @@ export function createResultPanel(app) {
     const grade = calculate(a, b.answers, state.exam);
     const { p, total, rows } = grade,
       student = $("student").value.trim(),
-      source = state.recognized ? "OMR V23.0" : "Nhập thủ công";
+      source = state.recognized ? "OMR V23.1" : "Nhập thủ công";
     paintCorrections(a, b.answers, grade, provisional);
     const status = provisional
       ? state.cloudFresh
@@ -60,7 +60,7 @@ export function createResultPanel(app) {
           ${p
             .slice(0, cfg.nIII ? 3 : 2)
             .map((v, i) =>
-              i === 1 && !cfg.nII
+              (i === 0 && !cfg.nI) || (i === 1 && !cfg.nII)
                 ? ""
                 : `<div class="part">Phần ${["I", "II", "III"][i]}<b>${fmt(v)}</b></div>`,
             )
@@ -69,7 +69,7 @@ export function createResultPanel(app) {
         ${partIIHtml(grade)}
       </div>
       ${
-        authorized()
+        authorized() || state.exercise
           ? `<details id="scoreDetail"><summary>Điểm chi tiết từng câu</summary><div class="scroll">
         <table><thead><tr><th>Câu</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th><th>Chi tiết</th></tr></thead>
         <tbody>${rows.map((row) => "<tr>" + row.map((x, i) => `<td>${i === 3 ? fmt(x) : esc(x || "—")}</td>`).join("") + "</tr>").join("")}</tbody></table>
@@ -141,7 +141,7 @@ export function createResultPanel(app) {
     if (!k || !state.cloudFresh) return;
     let x = $("canvas").getContext("2d");
     let flags = pending21();
-    if (authorized())
+    if (authorized() || state.exercise)
       for (let c of correctionCells(a, k, state.recognized.cells || [], $("grade").value)) {
         if (uncertainCell(c, flags)) continue;
 
@@ -290,7 +290,7 @@ export function createResultPanel(app) {
       window.print();
     };
     $("mark").onclick = () => {
-      if (!authorized() && !state.recognized) return;
+      if (!authorized() && !state.exercise && !state.recognized) return;
       if (!state.bank[id()]) return alert("Hãy chọn mã đề đã lưu đáp án.");
       let a = read("a");
       if (a.iii.some((x) => x && !validShort(x)))

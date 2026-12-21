@@ -1,3 +1,4 @@
+import { paperId } from "../data/exercise-layout.js";
 import { state } from "../state/store.js";
 import { profile } from "../data/exams.js";
 
@@ -84,6 +85,7 @@ function runWorker(
           rgba: pixels.buffer,
           fast,
           modeHint,
+          paper: state.exercise?.type === "print" ? paperId(state.exercise) : null,
           nI: profile(state.exam).nI,
           nII: profile(state.exam).nII,
           nIII: profile(state.exam).nIII,

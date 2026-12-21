@@ -73,7 +73,7 @@ export function createExamPicker(app) {
       b = state.bank[current];
     state.cloudFresh = state.synced === current;
     $("examSpec").textContent = [
-      "I · " + cfg.nI,
+      cfg.nI ? "I · " + cfg.nI : "",
       cfg.nII ? "II · " + cfg.nII : "",
       cfg.nIII ? "III · " + cfg.nIII : "",
       "Tổng " + scale(state.exam) + " điểm",
@@ -87,10 +87,11 @@ export function createExamPicker(app) {
         : "Mã đề chưa có đáp án";
     $("selectedStatus").className = b && state.cloudFresh ? "ok" : "warn";
     try {
-      localStorage.setItem(
-        selectionStore,
-        JSON.stringify({ grade: state.exam, slot: $("slot").value }),
-      );
+      if (!state.exercise)
+        localStorage.setItem(
+          selectionStore,
+          JSON.stringify({ grade: state.exam, slot: $("slot").value }),
+        );
     } catch {}
     if (invalidate || current !== active) {
       state.last = null;

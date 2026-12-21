@@ -6,11 +6,11 @@ body:not(.administrator)
     #printBtn,
     #liveSave,
     #learnReview,
-    #savePhoto,
     .student-label,
     .student-input
   ),
-body:not(.administrator):not(.scanned) #editDetails {
+body:not(.administrator):not(.using-exercise) #savePhoto,
+body:not(.administrator):not(.scanned):not(.using-exercise) #editDetails {
   display: none !important;
 }
 body:not(.administrator) .result-actions {

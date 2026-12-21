@@ -1,3 +1,4 @@
+import { createExercises } from "./components/ExerciseDialog.js";
 import { createSync } from "./services/sync.js";
 import { createExamPicker } from "./components/ExamPicker.js";
 import { createBankDialog } from "./components/BankDialog.js";
@@ -21,6 +22,7 @@ app.scan = createScanPanel(app);
 app.camera = createCameraScanner(app);
 app.learn = createLearnDialog();
 app.labels = createLabelDialog(app);
+app.exercises = createExercises(app);
 for (const component of Object.values(app)) component.mount();
 window.addEventListener("pagehide", () => {
   app.camera.stopCamera({ preserveStill: true });

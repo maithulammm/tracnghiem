@@ -7,6 +7,7 @@ self.onmessage = (e) => {
       gray = rgbaToGray(rgba),
       result = recognizeAdaptive(gray, {
         fast: !!e.data.fast,
+        paper: e.data.paper,
         modeHint: e.data.modeHint || 0,
         nI: e.data.nI ?? 12,
         nII: e.data.nII ?? 3,

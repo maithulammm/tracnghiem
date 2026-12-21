@@ -12,8 +12,11 @@ function samePosition(a, b) {
   return a.outline.every(([x, y], i) => Math.hypot(x - b.outline[i][0], y - b.outline[i][1]) < 60);
 }
 
+export function aligned(q) {
+  return !!q && q.inliers >= (q.exercise ? 9 : 34);
+}
 function weakAlignment(q) {
-  return q.inliers < 38 || q.rms > 3.5 || q.mean < 0.65;
+  return q.inliers < (q.exercise ? 10 : 38) || q.rms > 3.5 || q.mean < 0.65;
 }
 
 function dim(d) {
@@ -22,7 +25,7 @@ function dim(d) {
 
 export function captureAdvice(d) {
   if (!d.quality) return "";
-  if (d.quality.inliers < 34) return "Đưa đủ ba vùng đáp án vào khung hình.";
+  if (!aligned(d.quality)) return "Đưa đủ ba vùng đáp án vào khung hình.";
   if (dim(d)) return "Tăng ánh sáng và tránh bóng đổ lên phiếu.";
   if (weakAlignment(d.quality)) return "Giữ máy ổn định và đặt phẳng phiếu.";
   return "";

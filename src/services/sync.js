@@ -35,7 +35,14 @@ export function createSync(app) {
     }
     app.exam.populateSlots(next === previous || preferred === next ? slot : "0");
   }
+  function pause() {
+    ++task;
+    state.syncBusy = false;
+    $("refreshCloud").disabled = false;
+    badge("Phiếu cá nhân", "ok");
+  }
   async function refreshCloud() {
+    if (state.exercise) return;
     const sequence = ++task;
     const before = canonical([state.bank[id()], profile(state.exam)]),
       fresh = state.cloudFresh;
@@ -96,6 +103,7 @@ export function createSync(app) {
     }
   }
   return {
+    pause,
     refreshCloud,
     mount() {
       state.startExam = state.exam;

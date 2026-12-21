@@ -1,3 +1,5 @@
+import { registerExercise } from "./exercise-reader.js";
+import { exerciseLayout, corners } from "../data/exercise-layout.js";
 import { activeGrid, gridII, iiQuestion } from "../data/exams.js";
 import { assemble22, readNumber, reconcile } from "./consensus.js";
 import { anchorBank, grids, panels, shortPanels } from "../data/anchor-bank.js";
@@ -32,7 +34,7 @@ function radialKernel(r, integer = false) {
     }
   return { inner, ring };
 }
-function decode(g, w, h, R, { local = null, nI = 12, nII = 3, nIII = 4 } = {}) {
+function decode(g, w, h, R, { local = null, layout = null, nI = 12, nII = 3, nIII = 4 } = {}) {
   const columns22 = [],
     a = { i: [], ii: [], iii: [] },
     flags = [],
@@ -82,6 +84,13 @@ function decode(g, w, h, R, { local = null, nI = 12, nII = 3, nIII = 4 } = {}) {
         2,
         Math.min(6.5, Math.hypot(panel[1][0] - panel[0][0], panel[1][1] - panel[0][1]) * 0.033),
       );
+    if (layout) {
+      const [x, y] = layout.point(j, 0, 0);
+      const [cx, cy] = R.f(x, y),
+        [xx, xy] = R.f(x + 6, y),
+        [yx, yy] = R.f(x, y + 6);
+      r = Math.max(2, Math.min(6.5, Math.hypot(xx - cx, xy - cy), Math.hypot(yx - cx, yy - cy)));
+    }
     const kernel = radialKernel(r),
       features = radialKernel(r, true),
       sec = j < 2 ? 0 : isII ? 1 : 2;
@@ -95,7 +104,9 @@ function decode(g, w, h, R, { local = null, nI = 12, nII = 3, nIII = 4 } = {}) {
     function get(row, col) {
       let k = row + ":" + col;
       if (cache.has(k)) return cache.get(k);
-      let p = mix(z.xy, col / (z.c - 1), row / (z.r === 2 ? 1 : z.r - 1)),
+      let p = layout
+          ? layout.point(j, row, col)
+          : mix(z.xy, col / (z.c - 1), row / (z.r === 2 ? 1 : z.r - 1)),
         q = project(...p),
         v = -100,
         bx = q[0],
@@ -185,7 +196,8 @@ function decode(g, w, h, R, { local = null, nI = 12, nII = 3, nIII = 4 } = {}) {
     };
     const pick = (group, label) => readGroup(group, label, groupContext);
     if (j < 2 || isII) {
-      for (let y = 0; y < z.r; y++) {
+      const rows = layout && j === 1 ? nI - 10 : z.r;
+      for (let y = 0; y < rows; y++) {
         if (j < 2 && j * 10 + y >= nI) break;
         let label =
           j < 2
@@ -231,11 +243,24 @@ function decode(g, w, h, R, { local = null, nI = 12, nII = 3, nIII = 4 } = {}) {
 let trackingMap = null;
 function recognizeGray(
   g,
-  { fast = false, modeHint = 0, nI = 12, nII = 3, nIII = 4, progress = () => {} } = {},
+  {
+    paper = null,
+    fast = false,
+    modeHint = 0,
+    nI = 12,
+    nII = 3,
+    nIII = 4,
+    progress = () => {},
+  } = {},
 ) {
   if (g.length !== 768 * 1024) throw Error("Kích thước ảnh xử lý không hợp lệ");
   let best = null;
-  if (fast && trackingMap) {
+  const layout = paper ? exerciseLayout({ nI, nII, nIII }) : null;
+  if (layout) {
+    progress("Kiểm tra mã phiếu và các mốc định vị…");
+    const r = registerExercise(g, paper);
+    best = { r, q: r.quality };
+  } else if (fast && trackingMap) {
     progress("Bám khung phiếu…");
     let m = matchAnchors(
         g,
@@ -379,10 +404,11 @@ function recognizeGray(
       "Không định vị đủ 3 phần một cách đáng tin cậy. Hãy giữ điện thoại dọc, chụp đủ khung 40–8–6 và tránh bóng hoặc giấy cong.",
     );
   }
-  trackingMap = best.r.f;
+  trackingMap = layout ? null : best.r.f;
   progress("Đọc ô tô và kiểm tra độ tương phản…");
-  let local = localRegistration(best.r);
+  let local = layout ? { enabled: [], f: best.r.f } : localRegistration(best.r);
   let d = decode(g, 768, 1024, best.r, {
+    layout,
     local: local.enabled.some(Boolean) ? local : null,
     nI,
     nII,
@@ -412,19 +438,29 @@ function recognizeGray(
       .filter((a) => a.hint !== undefined)
       .map(({ label, hint }) => ({ label, hint })),
     quality: best.q,
-    scoreAnchors: scoreAnchors(local.f, nII, nIII),
+    scoreAnchors: layout
+      ? layout.scores(best.r.f)
+      : scoreAnchors(local.f, nII, nIII).filter((a) => nI || a.section !== 0),
     trackPoints: best.r.good.map((a) => ({ x: a.x, y: a.y, section: a.section, s: a.s })),
-    outline: [
-      [56, 320],
-      [680, 320],
-      [735, 975],
-      [14, 990],
-    ].map((p) => best.r.f(...p)),
+    outline: (layout
+      ? corners
+      : [
+          [56, 320],
+          [680, 320],
+          [735, 975],
+          [14, 990],
+        ]
+    ).map((p) => best.r.f(...p)),
   };
 }
 // Alternate full-page registration. Crop only the top 25% internally; return all coordinates in the original frame.
 let preferredCrop = 0;
 function recognizeAdaptive(g, options = {}) {
+  if (options.paper) {
+    frameSource.crop = 0;
+    trackingMap = null;
+    return recognizeGray(g, options);
+  }
   let err;
   const modes =
     options.fast && preferredCrop ? [...new Set([preferredCrop, 0, 0.25, 0.15])] : [0, 0.25, 0.15];

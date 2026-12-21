@@ -66,7 +66,7 @@ function renderShortBank(v, cfg) {
 }
 function form(root, p, v, cfg = profile($("grade").value)) {
   v = v || emptyAnswers(cfg);
-  let h = '<h3>PHẦN I</h3><div class="grid">';
+  let h = cfg.nI ? '<h3>PHẦN I</h3><div class="grid">' : "";
   for (let k = 0; k < Math.ceil(cfg.nI / 6); k++) {
     h +=
       '<div class="card"><table><tr><th>Câu</th>' +
@@ -84,7 +84,7 @@ function form(root, p, v, cfg = profile($("grade").value)) {
         "</tr>";
     h += "</table></div>";
   }
-  h += "</div>";
+  if (cfg.nI) h += "</div>";
   if (cfg.nII) h += '<h3>PHẦN II</h3><div class="grid">';
   for (let q = 0; q < cfg.nII; q++) {
     h += `<div class="card"><b>Câu ${q + 1}</b><table><tr><th>Ý</th><th>Đúng</th><th>Sai</th></tr>`;
