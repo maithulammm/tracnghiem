@@ -3,7 +3,8 @@
 // than the paper around the same bubble in every quadrant.
 export function hasCoreInk(cell, gray, width, height) {
   const { x, y, r, v, gx, gy } = cell;
-  if (v < 6 || Math.hypot(x - gx, y - gy) > 1.05 * r) return false;
+  const offset = Math.hypot(x - gx, y - gy) / r;
+  if (v < 6 || offset > 1.48) return false;
   const cx = Math.round(x),
     cy = Math.round(y),
     reach = Math.ceil(2.1 * r);
@@ -27,12 +28,29 @@ export function hasCoreInk(cell, gray, width, height) {
     }
   }
   if (core.length < 9 || outer.length < 16) return false;
+  return coreEvidence(cell, offset, core, outer, quadrants, counts);
+}
+
+export function coreEvidence(cell, offset, core, outer, quadrants, counts) {
+  if (counts.some((n) => !n)) return false;
   outer.sort((a, b) => a - b);
   // Use the lower quartile as a second limit, so a bright edge or a
   // shadow boundary cannot raise the threshold on its own.
-  const cut = Math.min(outer[outer.length >> 1] - 13, outer[outer.length >> 2] - 6);
-  if (quadrants.some((sum, i) => !counts[i] || sum / counts[i] > cut)) return false;
-  return core.filter((p) => p <= cut).length >= core.length * 0.82;
+  const paper = outer[outer.length >> 1],
+    low = outer[outer.length >> 2];
+  const covered = (cut, fraction) =>
+    quadrants.every((sum, i) => sum / counts[i] <= cut) &&
+    core.filter((p) => p <= cut).length >= core.length * fraction;
+  if (offset <= 1.05 && covered(Math.min(paper - 13, low - 6), 0.82)) return true;
+  // A faint pencil stroke can shift the sampled centre or have a few bright
+  // pixels. Require broad shading across the larger disk as well as the core.
+  // A hollow printed circle has a paper-coloured upper quartile (f[1] near 0).
+  return (
+    cell.v >= 9 &&
+    cell.f[1] >= 4 &&
+    core.reduce((sum, p) => sum + p, 0) / core.length <= paper - 13 &&
+    covered(Math.min(paper - 9, low - 3), 0.7)
+  );
 }
 
 // Printed circles can win the shifted contrast search even on an empty row.

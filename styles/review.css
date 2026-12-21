@@ -86,6 +86,70 @@
   color: var(--amber);
   font-variant-numeric: tabular-nums;
 }
+#rqBatchNote {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 2px 0 9px;
+}
+.rq-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(128px, 45%);
+  grid-template-areas: "title picks" "image picks";
+  align-items: center;
+  gap: 5px 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.rq-pair strong {
+  grid-area: title;
+  font-size: 14px;
+}
+.rq-pair canvas {
+  grid-area: image;
+  max-width: 100%;
+  height: 40px;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 4px;
+}
+.rq-pair > div {
+  grid-area: picks;
+  display: flex;
+  gap: 6px;
+}
+.rq-pair button {
+  flex: 1;
+  padding-inline: 4px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.rq-pair button[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.rq-digits {
+  grid-template-areas: "image title" "image picks";
+  grid-template-rows: 1fr 1fr;
+}
+.rq-digits canvas {
+  height: min(194px, 27dvh);
+  justify-self: center;
+}
+.rq-digits strong {
+  align-self: end;
+}
+.rq-digits > div {
+  align-self: start;
+  margin-top: 5px;
+}
+#rqBatch .rq-actions {
+  grid-template-columns: 1fr 1.22fr;
+  margin-top: 0;
+}
+#rqBatch .rq-actions button {
+  padding-inline: 6px;
+}
 .rq-picture {
   padding: 9px;
   background: #eeefe9;

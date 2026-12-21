@@ -14,6 +14,7 @@ import {
 } from "./geometry.js";
 import { auxiliaryProbability, patch21, v19Probability } from "./classifier.js";
 import { readGroup } from "./group-reader.js";
+import { checkFaintTails } from "./faint-tail.js";
 import { frameSource } from "./frame.js";
 import { hasCoreInk, onlyPrintedRims } from "./ink-check.js";
 import { scoreAnchors } from "../services/sheet-scores.js";
@@ -318,18 +319,17 @@ function recognizeGray(
       );
       let r0 = fitRobust(m, "projective", 6);
       if (!r0 || r0.good.length < 12) continue;
-      let m2 = matchAnchors(
-          g,
-          768,
-          1024,
-          { proj: (x, y) => r0.f(x, y).map((z) => z / 2) },
-          anchorBank,
-          14,
-        ),
-        r = fitRobust(m2, "projective", 6),
-        q = quality(r, nII, nIII);
-      if (q && (!best || q.inliers > best.q.inliers)) best = { r, q };
-      if (q && q.inliers >= 38) break;
+      // On a full sheet successive printed rows are close together. Retry
+      // in a tighter window if a neighbouring row won the wider search.
+      const projection = { proj: (x, y) => r0.f(x, y).map((z) => z / 2) };
+      for (const range of [14, 12]) {
+        const m2 = matchAnchors(g, 768, 1024, projection, anchorBank, range),
+          r = fitRobust(m2, "projective", 6),
+          q = quality(r, nII, nIII);
+        if (q && (!best || q.inliers > best.q.inliers)) best = { r, q };
+        if (best?.q.inliers >= 38) break;
+      }
+      if (best?.q.inliers >= 38) break;
     }
   }
   if (!best) {
@@ -391,6 +391,7 @@ function recognizeGray(
     let global = decode(g, 768, 1024, best.r, { nII, nIII });
     reconcile(d, global);
   }
+  checkFaintTails(d);
   d.flags = [...new Set(d.flags)];
   best.q.localSections = local.enabled.filter(Boolean).length;
   best.q.adaptiveMarks = d.stats.rescued;

@@ -100,6 +100,25 @@ function dimensions(src) {
     src.videoHeight || src.naturalHeight || src.height,
   ];
 }
+// An uploaded image can retain much finer pencil strokes than the OMR frame.
+// Associate it only with the frame made from that exact photo, never a live video.
+const photos = new WeakMap();
+export function drawReviewCrop(ctx, frame, left, top, width, height) {
+  const photo = photos.get(frame);
+  const sx = photo ? photo.naturalWidth / frame.width : 1;
+  const sy = photo ? photo.naturalHeight / frame.height : 1;
+  ctx.drawImage(
+    photo || frame,
+    left * sx,
+    top * sy,
+    width * sx,
+    height * sy,
+    0,
+    0,
+    ctx.canvas.width,
+    ctx.canvas.height,
+  );
+}
 function normalizeFrame(src, rotation = 0) {
   let c = document.createElement("canvas");
   c.width = 768;
@@ -119,6 +138,7 @@ function normalizeFrame(src, rotation = 0) {
     g.drawImage(src, 0, 0, 1024, 768);
   } else g.drawImage(src, 0, 0, 768, 1024);
   g.setTransform(1, 0, 0, 1, 0, 0);
+  if (!rotation && src.naturalWidth > c.width && src.naturalHeight > c.height) photos.set(c, src);
   return c;
 }
 function orientations(src) {

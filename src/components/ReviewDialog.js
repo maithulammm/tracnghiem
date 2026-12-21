@@ -1,13 +1,16 @@
 import { $, id, setStatus } from "../utils/dom.js";
 import { state } from "../state/store.js";
+import { drawReviewCrop } from "../services/omr-client.js";
 import {
   cellsFor21,
   options22,
   pending21,
+  quickReviewRows,
   reviewGroups21,
   reviewHint,
 } from "../services/review.js";
 import { form, normalizeDecimalField, read } from "./AnswerForm.js";
+import { clearQuickReview, showQuickReview } from "./QuickReview.js";
 import { MAX_SHORT_LENGTH, normalizeShort, validEntry, validShort } from "../utils/validation.js";
 
 export function createReviewDialog(app) {
@@ -31,7 +34,8 @@ export function createReviewDialog(app) {
       (item) => cellsFor21(state.recognized, item).length,
     );
     if (!items.length) return fullReview21();
-    if (read("a").iii.some((x) => x && !validShort(x))) {
+    const answers = read("a");
+    if (answers.iii.some((x) => x && !validShort(x))) {
       fullReview21();
       setStatus($("guide"), "Hãy sửa số chưa hợp lệ trước khi soát ô cam.", "warn");
       return;
@@ -45,8 +49,25 @@ export function createReviewDialog(app) {
       selection: id(),
     };
     $("rqOutline").checked = true;
+    clearQuickReview();
+    const rows = quickReviewRows(quick21.source, items, answers);
+    if (rows) {
+      const session = quick21;
+      showQuickReview(
+        rows,
+        (item, canvas) =>
+          drawRegion22(item, session.source, session.frame, canvas, item.sec === "III", true),
+        () => {
+          clearQuickReview();
+          drawReview21();
+        },
+        (changes) => {
+          if (session === quick21) commitReview(changes);
+        },
+      );
+    } else drawReview21();
     $("review21").showModal();
-    drawReview21();
+    $("review21").scrollTop = 0;
   }
   function drawArea21() {
     if (!quick21) return;
@@ -58,7 +79,7 @@ export function createReviewDialog(app) {
       $("rqOutline").checked,
     );
   }
-  function drawRegion22(item, source, frame, canvas, outlined) {
+  function drawRegion22(item, source, frame, canvas, outlined, compact = false) {
     const cells = cellsFor21(source, item);
     if (!cells.length) return;
     const srcW = frame.width,
@@ -72,10 +93,17 @@ export function createReviewDialog(app) {
     const rowGap =
       numeric && zero && nine ? Math.max(10, Math.abs(nine.y - zero.y) / 9) : radius * 3.6;
     const pad = radius * 2.35;
+    let shift = 0;
+    if (compact && !numeric) {
+      const marks = cellsFor21({ cells: source.selected }, item);
+      const dy = marks.reduce((sum, c) => sum + c.y - cells[c.col].y, 0) / marks.length;
+      if (Number.isFinite(dy)) shift = Math.max(-radius, Math.min(radius, dy));
+    }
+    const padY = compact && !numeric ? radius * 1.7 : pad;
     const left = Math.max(0, Math.floor(Math.min(...x) - (numeric ? rowGap * 1.35 : pad * 1.3))),
       right = Math.min(srcW, Math.ceil(Math.max(...x) + pad));
-    const top = Math.max(0, Math.floor(Math.min(...y) - (numeric ? rowGap * 2.35 : pad))),
-      bottom = Math.min(srcH, Math.ceil(Math.max(...y) + pad));
+    const top = Math.max(0, Math.floor(Math.min(...y) + shift - (numeric ? rowGap * 2.35 : padY))),
+      bottom = Math.min(srcH, Math.ceil(Math.max(...y) + shift + padY));
     if (right <= left || bottom <= top) {
       canvas.width = canvas.height = 1;
       return;
@@ -86,7 +114,7 @@ export function createReviewDialog(app) {
     canvas.width = Math.round(W * scale);
     canvas.height = Math.round(H * scale);
     const ctx = canvas.getContext("2d");
-    ctx.drawImage(frame, left, top, W, H, 0, 0, canvas.width, canvas.height);
+    drawReviewCrop(ctx, frame, left, top, W, H);
     if (!outlined) return;
     const pos = (c) => [((c.x - left) * canvas.width) / W, ((c.y - top) * canvas.height) / H];
     ctx.lineWidth = Math.max(2, scale * 0.53);
@@ -219,7 +247,17 @@ export function createReviewDialog(app) {
     $("review21").close();
   }
   function applyReview21() {
-    if (!quick21) return;
+    if (!quick21 || !$("rqBatch").hidden) return;
+    const item = quick21.items[quick21.idx],
+      value = item.sec === "III" ? normalizeShort($("rqShort").value.trim()) : quick21.value;
+    if (item.sec === "III" && value !== "" && !validShort(value)) {
+      setStatus($("rqStatus"), "Nhập số hợp lệ hoặc chọn Trống.", "bad");
+      return;
+    }
+    commitReview([{ item, value }]);
+  }
+  function commitReview(changes) {
+    if (!quick21 || !$("review21").open) return;
     if (
       quick21.source !== state.recognized ||
       quick21.scan !== state.scanGeneration ||
@@ -229,16 +267,16 @@ export function createReviewDialog(app) {
       $("review21").close();
       return;
     }
-    const t = quick21.items[quick21.idx],
-      value = t.sec === "III" ? normalizeShort($("rqShort").value.trim()) : quick21.value;
-    if (t.sec === "III" && value !== "" && !validShort(value)) {
-      setStatus($("rqStatus"), "Nhập số hợp lệ hoặc chọn Trống.", "bad");
+    const answers = read("a");
+    if (changes.length > 1 && changes.some(({ item }) => answers[item.field][item.index])) {
+      $("review21").close();
       return;
     }
-    const answers = read("a");
-    answers[t.field][t.index] = value;
     if (!state.recognized.reviewed21) state.recognized.reviewed21 = {};
-    state.recognized.reviewed21[t.key] = value;
+    for (const { item, value } of changes) {
+      answers[item.field][item.index] = value;
+      state.recognized.reviewed21[item.key] = value;
+    }
     form("answers", "a", answers);
     state.teacherReviewed = pending21().length === 0;
     const pending = pending21();
@@ -258,7 +296,8 @@ export function createReviewDialog(app) {
 
     const promptLabels =
       state.teacherReviewed && state.learnEnabled && !app.camera.cameraPanelOpen();
-    stepReview21();
+    if (changes.length > 1) $("review21").close();
+    else stepReview21();
     if (promptLabels && !$("review21").open) app.labels.openLabelReview(false);
   }
 
@@ -271,6 +310,7 @@ export function createReviewDialog(app) {
     $("review21").addEventListener("close", () => {
       if ($("review21").open) return;
       quick21 = null;
+      clearQuickReview();
       $("rqZoom").width = 1;
       $("rqZoom").height = 1;
       $("rqShort").value = "";

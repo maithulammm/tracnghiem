@@ -125,10 +125,40 @@ export function reviewHint(d, item, exam = state.exam) {
   const value = options.length === 1 ? options[0] : null;
   return { message: notes.join(" · ") + ".", value, choice: value };
 }
+
+// A short list of paired choices can be reviewed in a single view. If a row
+// needs typing, has more than two readings or was edited, use individual review.
+export function quickReviewRows(d, items, answers) {
+  if (items.length < 2 || items.length > 5) return null;
+  const rows = [];
+  for (const item of items) {
+    if (answers[item.field][item.index] || d.a[item.field][item.index]) return null;
+    if (item.sec === "III") {
+      const cols = d.columns22[item.q];
+      if (!cols?.some((c) => c.faintTail)) return null;
+      const choices = options22(cols);
+      if (choices.length !== 2) return null;
+      rows.push({ item, choices, value: "" });
+    } else {
+      const hint = reviewHint(d, item);
+      if (!hint?.value) return null;
+      const choices = cellsFor21({ cells: d.selected }, item)
+        .sort((a, b) => a.col - b.col)
+        .map(sampleChar);
+      if (choices.length !== 2 || !choices.includes(hint.value)) return null;
+      rows.push({ item, choices, value: hint.value });
+    }
+  }
+  return rows;
+}
 // Options come only from visible strokes in this question. Never consult the key.
 function options22(columns) {
   if (columns?.length !== 4) return [];
   const sets = columns.map((t) => [...new Set([t.value, ...t.options].filter(Boolean))]);
+  // Only the sheet-level check can make the last digit optional for review.
+  // Do not infer a shorter answer from an ordinary unresolved column.
+  const last = sets.reduce((prev, s, i) => (s.length ? i : prev), -1);
+  if (last > 0 && columns[last].faintTail && sets[last].length === 1) sets[last].unshift("");
   while (sets.length && !sets[0].length) sets.shift();
   while (sets.length && !sets[sets.length - 1].length) sets.pop();
   if (!sets.length || sets.some((a) => !a.length) || sets.reduce((n, a) => n * a.length, 1) > 8)
