@@ -10,9 +10,12 @@ import { canonical } from "../utils/storage.js";
 export function createSync(app) {
   let task = 0,
     first = true;
-  function badge(text, kind) {
-    $("cloudBadge").textContent = text;
-    $("cloudBadge").className = "small " + kind;
+  function badge(text, kind, label = text) {
+    const el = $("cloudBadge");
+    el.textContent = text;
+    el.className = "small " + kind;
+    el.title = label;
+    el.setAttribute("aria-label", label);
   }
   function showCatalog(data) {
     const was = profile(state.exam),
@@ -75,7 +78,7 @@ export function createSync(app) {
       state.bank = entry ? { [id()]: entry } : {};
       state.synced = id();
       state.cloudFresh = true;
-      badge("Đã đồng bộ", "ok");
+      badge("", "ok", "Đã đồng bộ");
       app.exam.updateSelection();
       if (
         (state.recognized || $("report").textContent) &&

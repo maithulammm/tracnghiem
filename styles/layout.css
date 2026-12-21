@@ -27,6 +27,9 @@ main,
 }
 .brand {
   margin: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
 }
 .brand-mark {
   display: block;
@@ -50,9 +53,7 @@ main,
   background: var(--soft);
 }
 .sync {
-  gap: 2px;
-  border-right: 1px solid var(--line);
-  padding-right: 15px;
+  gap: 4px;
 }
 #cloudBadge {
   display: flex;
@@ -76,7 +77,15 @@ main,
   background: #17a37a;
   box-shadow: 0 0 0 3px #e1f6ee;
 }
-#cloudBadge:empty {
+#cloudBadge.ok:empty {
+  gap: 0;
+  padding: 5px;
+}
+#cloudBadge.ok:empty::before {
+  width: 9px;
+  height: 9px;
+}
+#cloudBadge:empty:not(.ok) {
   display: none;
 }
 #refreshCloud .icon {
@@ -115,10 +124,10 @@ main > .setup,
   height: 22px;
 }
 .version {
-  font-size: 12px;
+  font-size: inherit;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  font-weight: 500;
+  font-weight: 600;
 }
 .exam-picker,
 #liveSelect {

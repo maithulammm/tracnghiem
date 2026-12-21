@@ -195,6 +195,43 @@ export function createBankDialog(app) {
   }
   function mount() {
     $("openBank").onclick = launch;
+    let secretTaps = 0,
+      secretTimer = 0;
+    const brand = document.querySelector(".brand");
+    if (brand) {
+      brand.addEventListener("click", () => {
+        clearTimeout(secretTimer);
+        if (++secretTaps >= 5) {
+          secretTaps = 0;
+          launch();
+          return;
+        }
+        secretTimer = setTimeout(() => {
+          secretTaps = 0;
+        }, 1200);
+      });
+    }
+    window.addEventListener("keydown", (e) => {
+      if (
+        e.altKey &&
+        e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        e.code === "KeyQ" &&
+        !dialog.open &&
+        !$("adminLogin").open
+      ) {
+        e.preventDefault();
+        launch();
+      }
+    });
+    const openFromHash = () => {
+      if (location.hash === "#admin") {
+        history.replaceState(null, "", location.pathname + location.search);
+        launch();
+      }
+    };
+    window.addEventListener("hashchange", openFromHash);
     $("loginClose").onclick = () => $("adminLogin").close();
     $("loginForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -343,10 +380,7 @@ export function createBankDialog(app) {
       draft = null;
       app.keys.refreshCloud();
     };
-    if (localAdmin && location.hash === "#admin") {
-      history.replaceState(null, "", location.pathname);
-      launch();
-    }
+    openFromHash();
   }
   return { mount };
 }

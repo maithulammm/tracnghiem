@@ -178,6 +178,9 @@
     display: contents;
   }
   .topbar .sync {
+    padding: 0;
+  }
+  .topbar .sync:has(#cloudBadge:not(:empty)) {
     order: 1;
     flex: 1 0 100%;
     justify-content: space-between;
@@ -204,6 +207,10 @@
   #cloudBadge::before {
     width: 6px;
     height: 6px;
+  }
+  #cloudBadge.ok:empty::before {
+    width: 9px;
+    height: 9px;
   }
   #refreshCloud.quiet {
     min-height: 26px;
