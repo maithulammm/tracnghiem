@@ -23,7 +23,9 @@ export function scoreAnchors(project, nII, nIII) {
       points: [project(x, y, section), project(x + 24, y, section), project(x, y + 24, section)],
     });
   }
-  sections.slice(0, nIII ? 3 : 2).forEach((center, i) => add(center, i));
+  sections.forEach((center, i) => {
+    if (i === 0 || (i === 1 ? nII : nIII)) add(center, i);
+  });
   questions.slice(0, nII).forEach((center, i) => add(center, 1, i));
   return anchors;
 }

@@ -1,0 +1,287 @@
+/* Teacher workspace */
+body:not(.administrator)
+  :is(
+    .history-tools,
+    #record,
+    #printBtn,
+    #liveSave,
+    #learnReview,
+    #savePhoto,
+    .student-label,
+    .student-input
+  ),
+body:not(.administrator):not(.scanned) #editDetails {
+  display: none !important;
+}
+body:not(.administrator) .result-actions {
+  grid-template-columns: 1fr;
+}
+body:not(.administrator) #scanSection .scan-actions {
+  margin-top: 6px;
+}
+body:not(.administrator) #liveActions {
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+}
+.exam-picker {
+  grid-template-columns: minmax(0, 1fr) minmax(75px, 26%);
+  gap: 14px 10px;
+}
+.exam-picker .code-picker {
+  grid-column: 1/-1;
+}
+#liveSelect {
+  grid-template-columns: minmax(0, 1fr) 72px minmax(145px, 1fr);
+}
+.code-tile {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#selectedStatus {
+  font-size: 13px;
+}
+#examSpec {
+  font-size: 12px;
+  line-height: 1.5;
+}
+#openBank {
+  white-space: nowrap;
+}
+.administrator #openBank {
+  color: var(--green);
+  border-color: var(--green);
+}
+#adminLogin {
+  width: min(93vw, 400px);
+  padding: 22px;
+}
+#loginSubmit,
+.admin-link {
+  width: 100%;
+}
+.admin-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 10px;
+  background: var(--blue);
+  color: white;
+  padding: 12px;
+}
+#bankDialog {
+  width: min(96vw, 790px);
+  background: #f8f9fd;
+  border-radius: 18px;
+  padding: 20px;
+}
+#bankDialog .modal-head {
+  top: -20px;
+  background: #f8f9fd;
+  padding: 14px 0 10px;
+  z-index: 6;
+  border-bottom: none;
+}
+#bankDialog .eyebrow {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+#bankDialog h2 {
+  font-size: 22px;
+  margin: 2px 0;
+}
+#bankDialog h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+#adminTabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+#adminTabs button {
+  font-size: 14px;
+  flex: auto;
+  padding: 8px;
+  min-height: 42px;
+}
+#adminTabs [aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+#adminPair,
+.admin-pair,
+.admin-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(85px, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+#keyPane .admin-pair {
+  grid-template-columns: minmax(90px, 1fr) minmax(0, 2fr);
+}
+.admin-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+}
+#levels {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#bankDialog label:not(.inline),
+#adminLogin label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+#bankDialog :is(input:not([type="radio"]):not([type="checkbox"]), select),
+#adminLogin input {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 16px;
+}
+#bankDialog input:disabled {
+  background: var(--bg);
+  color: var(--muted);
+}
+.admin-card {
+  background: var(--paper);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+  padding: 16px;
+}
+.admin-card .inline {
+  margin-right: 20px;
+}
+.admin-summary,
+.admin-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-summary strong {
+  color: var(--green);
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.admin-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#archiveKey,
+#logout {
+  color: var(--red);
+}
+#archiveKey:disabled {
+  color: var(--muted);
+}
+#changePassword {
+  display: grid;
+  gap: 14px;
+}
+#keyPane .row {
+  margin: 10px 0;
+}
+#key {
+  margin-top: 16px;
+}
+#key h3 {
+  margin: 16px 0 8px;
+}
+#courseList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 7px;
+}
+#courseList button {
+  font-size: 14px;
+  justify-content: flex-start;
+  text-align: left;
+}
+#bankDialog #status:empty,
+#adminLogin #loginStatus:empty {
+  display: none;
+}
+#loginSubmit {
+  margin-top: 14px;
+}
+#defaultWarning {
+  background: #fff3d9;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+@media (max-width: 650px) {
+  #liveSelect {
+    grid-template-columns: minmax(0, 1fr) 65px minmax(112px, 1fr);
+    gap: 5px;
+  }
+  #liveSelect .code-tile {
+    min-width: 0;
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+  #liveSelect .grade-picker select {
+    font-size: 14px;
+    padding-left: 7px;
+    padding-right: 17px;
+    background-position: right 3px center;
+  }
+  #bankDialog {
+    padding: 12px;
+  }
+  #bankDialog .modal-head {
+    top: -12px;
+  }
+  #adminTabs button {
+    font-size: 13px;
+    min-height: 40px;
+  }
+  #levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-card {
+    padding: 12px;
+  }
+  .admin-card .inline {
+    margin-bottom: 12px;
+  }
+  .admin-card button {
+    width: 100%;
+  }
+  #adminPair,
+  .admin-pair {
+    grid-template-columns: minmax(0, 1fr) 92px;
+  }
+}
+@media (max-width: 460px) {
+  #liveSelect {
+    grid-template-columns: minmax(0, 1fr) 76px;
+  }
+  #liveSelect .code-picker {
+    grid-column: 1/-1;
+  }
+  #liveSelect .code-tile {
+    min-height: 35px;
+  }
+  #liveSelect .picker-label {
+    display: none;
+  }
+  #liveSelect .grade-picker {
+    font-size: 0;
+    gap: 0;
+  }
+  #liveSelect .grade-picker select {
+    font-size: 16px;
+  }
+}

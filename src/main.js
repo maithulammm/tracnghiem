@@ -1,3 +1,4 @@
+import { createSync } from "./services/sync.js";
 import { createExamPicker } from "./components/ExamPicker.js";
 import { createBankDialog } from "./components/BankDialog.js";
 import { createResultPanel } from "./components/ResultPanel.js";
@@ -12,7 +13,8 @@ import { $ } from "./utils/dom.js";
 // Build all controllers before mounting listeners that can call another controller.
 const app = {};
 app.exam = createExamPicker(app);
-app.keys = createBankDialog(app);
+app.keys = createSync(app);
+app.admin = createBankDialog(app);
 app.results = createResultPanel(app);
 app.review = createReviewDialog(app);
 app.scan = createScanPanel(app);

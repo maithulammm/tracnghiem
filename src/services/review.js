@@ -12,7 +12,8 @@ function warningInfo21(text, grade) {
     col = m[4] ? Number(m[4]) - 1 : -1;
   if (
     q < 0 ||
-    q >= (sec === "I" ? 12 : sec === "II" ? profile(grade).nII : profile(grade).nIII) ||
+    q >=
+      (sec === "I" ? profile(grade).nI : sec === "II" ? profile(grade).nII : profile(grade).nIII) ||
     (sec === "II" && sub < 0)
   )
     return null;

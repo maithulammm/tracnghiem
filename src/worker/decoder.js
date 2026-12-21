@@ -32,7 +32,7 @@ function radialKernel(r, integer = false) {
     }
   return { inner, ring };
 }
-function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
+function decode(g, w, h, R, { local = null, nI = 12, nII = 3, nIII = 4 } = {}) {
   const columns22 = [],
     a = { i: [], ii: [], iii: [] },
     flags = [],
@@ -74,7 +74,7 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
     return n && m ? ring / m - inner / n : 0;
   }
   for (let [j, z] of grids.entries()) {
-    if (!activeGrid(j, nII, nIII)) continue;
+    if (!activeGrid(j, nII, nIII, nI)) continue;
     const isII = gridII(j),
       qII = iiQuestion(j);
     let panel = allPanels[z.p].map((v) => R.f(...v)),
@@ -186,6 +186,7 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
     const pick = (group, label) => readGroup(group, label, groupContext);
     if (j < 2 || isII) {
       for (let y = 0; y < z.r; y++) {
+        if (j < 2 && j * 10 + y >= nI) break;
         let label =
           j < 2
             ? "I – câu " + (j === 0 ? y + 1 : y + 11)
@@ -230,7 +231,7 @@ function decode(g, w, h, R, { local = null, nII = 3, nIII = 4 } = {}) {
 let trackingMap = null;
 function recognizeGray(
   g,
-  { fast = false, modeHint = 0, nII = 3, nIII = 4, progress = () => {} } = {},
+  { fast = false, modeHint = 0, nI = 12, nII = 3, nIII = 4, progress = () => {} } = {},
 ) {
   if (g.length !== 768 * 1024) throw Error("Kích thước ảnh xử lý không hợp lệ");
   let best = null;
@@ -383,12 +384,13 @@ function recognizeGray(
   let local = localRegistration(best.r);
   let d = decode(g, 768, 1024, best.r, {
     local: local.enabled.some(Boolean) ? local : null,
+    nI,
     nII,
     nIII,
   });
   if (local.enabled.some(Boolean)) {
     // Verify that changing the geometric map did not silently change a marked answer.
-    let global = decode(g, 768, 1024, best.r, { nII, nIII });
+    let global = decode(g, 768, 1024, best.r, { nI, nII, nIII });
     reconcile(d, global);
   }
   checkFaintTails(d);

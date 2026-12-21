@@ -52,7 +52,7 @@ function valid(a, g = "6") {
   return (
     a &&
     Array.isArray(a.i) &&
-    a.i.length === 12 &&
+    a.i.length === p.nI &&
     a.i.every((x) => ["A", "B", "C", "D"].includes(x)) &&
     Array.isArray(a.ii) &&
     a.ii.length === p.nII * 4 &&

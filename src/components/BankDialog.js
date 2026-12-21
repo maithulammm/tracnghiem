@@ -1,304 +1,352 @@
-import { canonical, safeJSON, store } from "../utils/storage.js";
-import { state } from "../state/store.js";
-import { $, download, fmt, id, kid, setStatus } from "../utils/dom.js";
+import { $, download, fmt, setStatus } from "../utils/dom.js";
+import { canonical, store, safeJSON } from "../utils/storage.js";
+import { selectors } from "./ExamPicker.js";
 import { form, read } from "./AnswerForm.js";
-import { EXAMS, blank, profile } from "../data/exams.js";
-import { branchData, db, flatten, fromLegacy, normalizeCloud } from "../services/firebase.js";
-import { valid, validEntry, validShortKey } from "../utils/validation.js";
+import { migrateLegacy, workspace, makeProfiles, cleanEntry } from "../services/catalog.js";
+import { adminRequest, authorized, endSession, localAdmin, logout } from "../services/admin.js";
+import { flatten, fromLegacy, normalizeCloud } from "../services/firebase.js";
+import { state } from "../state/store.js";
 
+const grade = () => $("bankGrade").value;
+const slot = () => "s" + $("bankSlot").value;
+const uid = (prefix) => prefix + crypto.randomUUID().replaceAll("-", "");
+const message = (s, kind = "warn") => setStatus($("status"), s, kind);
+function points(el) {
+  const text = $(el).value.trim().replace(",", ".");
+  if (!/^\d{1,3}(?:\.\d{1,2})?$/.test(text))
+    throw Error("Nhập số điểm với tối đa hai chữ số thập phân.");
+  return Math.round(Number(text) * 100);
+}
+function readRules() {
+  return {
+    nI: Number($("nI").value),
+    nII: Number($("nII").value),
+    nIII: Number($("nIII").value),
+    choicePoints: points("choicePoints"),
+    shortPoints: points("shortPoints"),
+    levels: [0, ...[1, 2, 3, 4].map((i) => points("level" + i))],
+  };
+}
+function preview() {
+  try {
+    const c = readRules();
+    $("ruleTotal").textContent =
+      fmt((c.nI * c.choicePoints + c.nII * c.levels[4] + c.nIII * c.shortPoints) / 100) + " điểm";
+  } catch {
+    $("ruleTotal").textContent = "Kiểm tra điểm";
+  }
+}
 export function createBankDialog(app) {
-  const rawBank = safeJSON(store, {}),
-    cloudFor = { thcs: {}, thpt: {} };
-  let bankBase = "";
+  let courses = {},
+    draft = null,
+    busy = false,
+    timer,
+    currentPane = "coursePane";
+  const dialog = $("bankDialog");
+  function showPane(pane) {
+    currentPane = pane;
+    document.querySelectorAll(".admin-pane").forEach((el) => (el.hidden = el.id !== pane));
+    document
+      .querySelectorAll("[data-pane]")
+      .forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.pane === pane)));
+    $("adminPair").hidden = pane === "securityPane";
+    message("", "muted");
+    dialog.scrollTop = 0;
+  }
   function loadBank() {
-    let b = state.bank[kid()],
-      g = state.cloud["g" + $("bankGrade").value];
-    bankBase = canonical(g || null);
-    $("code").value = b?.code || "";
-    form("key", "k", {
-      i: b?.answers.i || blank($("bankGrade").value).i,
-      ii: g?.shared.ii || blank($("bankGrade").value).ii,
-      iii: g?.shared.iii || blank($("bankGrade").value).iii,
-    });
-    let h = $("key").querySelectorAll("h3");
-    let cfg = profile($("bankGrade").value);
-    h[0].textContent = "PHẦN I · 12 câu · 3đ · Riêng mã đề";
-    h[1].textContent = `PHẦN II · ${cfg.nII} câu · ${cfg.nII}đ · Dùng chung`;
-    if (h[2])
-      h[2].textContent = `PHẦN III · ${cfg.nIII} câu · ${fmt(cfg.shortPoints / 100)}đ/câu · Dùng chung`;
-    let ready = state.freshness[profile($("bankGrade").value).branch];
-    setStatus(
-      $("status"),
-      ready ? (b ? "Đã có đáp án." : "Nhập mã đề mới.") : "Chưa kết nối Firebase cho môn–khối này.",
-      ready ? "ok" : "warn",
+    const c = courses[grade()],
+      entry = draft.keys[grade()]?.[slot()];
+    $("code").value = entry?.code || "";
+    $("archiveKey").disabled = !entry;
+    form("key", "k", entry?.answers, c);
+    const h = $("key").querySelectorAll("h3");
+    h[0].textContent = "Phần I · " + c.nI + " câu";
+    if (c.nII) h[1].textContent = "Phần II · " + c.nII + " câu";
+    if (c.nIII) h[c.nII ? 2 : 1].textContent = "Phần III · " + c.nIII + " câu";
+    message(entry ? "Đã tải mã " + entry.code + "." : "Vị trí chưa có đáp án.", "muted");
+  }
+  function render(key = grade()) {
+    courses = makeProfiles(draft);
+    selectors("bankSubject", "bankGrade", key, true, null, courses);
+    const c = courses[grade()];
+    $("subjectName").value = c.subject;
+    $("courseGrade").value = c.grade;
+    $("courseEnabled").checked = c.enabled;
+    $("newSubject").value = "";
+    $("subjectList").replaceChildren(...Object.values(draft.subjects).map((n) => new Option(n, n)));
+    $("courseList").replaceChildren(
+      ...Object.entries(draft.courses).map(([k, v]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent =
+          draft.subjects[v.subjectId] +
+          " · Khối " +
+          v.grade +
+          " · " +
+          (v.enabled ? Object.keys(v.codes).length + " mã" : "Đã ẩn");
+        b.onclick = () => {
+          render(k);
+          dialog.scrollTop = 0;
+        };
+        return b;
+      }),
     );
-    refreshButtons();
-  }
-  function syncLabel(text, kind = "") {
-    $("cloudBadge").textContent = text;
-    $("cloudBadge").className = "small " + (kind || "muted");
-  }
-  function refreshButtons() {
-    $("refreshCloud").disabled = state.syncBusy;
-    for (let el of ["save", "saveBottom", "import", "migrateLocal"])
-      $(el).disabled = state.syncBusy || !state.freshness[profile($("bankGrade").value).branch];
-    for (let el of ["bankGrade", "bankSlot", "closeBank", "openBank"])
-      $(el).disabled = state.syncBusy;
-    $("key").inert = state.syncBusy;
-    $("code").disabled = state.syncBusy;
-    $("export").disabled = state.syncBusy;
-  }
-  function syncCurrentLabel() {
-    const ready = state.freshness[profile($("grade").value).branch];
-    syncLabel(ready ? "Đã đồng bộ" : "Chưa đồng bộ môn đang chọn", ready ? "ok" : "warn");
+    for (const f of ["nI", "nII", "nIII"]) $(f).value = c[f];
+    for (const f of ["choicePoints", "shortPoints"]) $(f).value = fmt(c[f] / 100);
+    for (let i = 1; i <= 4; i++) $("level" + i).value = fmt(c.levels[i] / 100);
+    const locked = !!Object.keys(c.codes).length;
+    for (const f of ["nI", "nII", "nIII"]) $(f).disabled = locked;
+    $("pointNote").textContent = locked
+      ? "Muốn đổi số câu, hãy sao lưu và gỡ các mã đề hiện có. Điểm mới áp dụng cho mọi mã của môn và khối này."
+      : "Mẫu hiện tại hỗ trợ 1–12 câu phần I, 0–4 câu phần II và 0–4 câu phần III.";
+    preview();
+    loadBank();
+    showPane(currentPane);
+    $("adminInfo").textContent =
+      Object.keys(draft.subjects).length +
+      " môn · " +
+      Object.keys(draft.courses).length +
+      " môn–khối · Bản " +
+      draft.revision;
   }
   function setBusy(v) {
-    state.syncBusy = v;
-    refreshButtons();
+    busy = v;
+    for (const el of dialog.querySelectorAll(".admin-pane,#adminTabs,#adminPair,.admin-footer"))
+      el.inert = v;
+    $("closeBank").disabled = v;
   }
-  function applyCloud(data, branch = profile($("grade").value).branch) {
-    let before = canonical(state.bank[id()] || null),
-      chosen = $("slot").value,
-      wasFresh = state.cloudFresh;
-    cloudFor[branch] = normalizeCloud(data, branch);
-    state.cloud = { ...cloudFor.thcs, ...cloudFor.thpt };
-    state.bank = flatten(state.cloud);
-    state.freshness[branch] = true;
-    state.cloudFresh = state.freshness[profile($("grade").value).branch];
-    app.exam.populateSlots(chosen);
-    let changed = before !== canonical(state.bank[id()] || null);
-    if (changed) {
-      state.last = null;
-      $("record").disabled = true;
-    }
-    app.exam.updateSelection(false);
-    if (state.recognized && (changed || (!wasFresh && state.cloudFresh))) {
-      app.results.renderGrade(read("a"), state.reviewPending);
-      if (!state.reviewPending)
-        setStatus(
-          $("guide"),
-          state.cloudFresh && validEntry(state.bank[id()], $("grade").value)
-            ? "Đã chấm lại theo đáp án đã đồng bộ."
-            : "Chọn mã đề có đáp án chuẩn.",
-          state.cloudFresh && validEntry(state.bank[id()], $("grade").value) ? "ok" : "warn",
-        );
-    }
-    if (app.camera.cameraPanelOpen()) {
-      app.camera.syncLiveSelectors();
-      app.camera.refreshStill();
-    }
-  }
-  let pendingRefresh = null;
-  async function refreshCloud(g = $("grade").value) {
-    let branch = profile(g).branch;
-    if (state.syncBusy) {
-      pendingRefresh = g;
-      return;
-    }
-    setBusy(true);
-    syncLabel("Đang đồng bộ…");
+  async function save(change) {
+    if (!authorized() || !draft || busy) return;
     try {
-      let r = await db("GET", undefined, undefined, branch);
-      applyCloud(r.data, branch);
-      syncCurrentLabel();
-    } catch (err) {
-      state.freshness[branch] = false;
-      state.cloudFresh = state.freshness[profile($("grade").value).branch];
-      if (!state.cloudFresh) {
-        state.last = null;
-        $("record").disabled = true;
-        if (state.recognized) app.results.renderGrade(read("a"), true);
-        app.camera.refreshStill();
-      }
-      app.exam.updateSelection(false);
-      if (branch !== profile($("grade").value).branch) syncCurrentLabel();
-      else
-        syncLabel(
-          err.status === 401 || err.status === 403
-            ? "Firebase từ chối · Kiểm tra Rules " + branch.toUpperCase()
-            : "Chưa đồng bộ · " + err.message,
-          "warn",
-        );
-    } finally {
-      setBusy(false);
-      if (pendingRefresh !== null) {
-        let p = pendingRefresh;
-        pendingRefresh = null;
-        refreshCloud(p);
-      }
-    }
-  }
-  async function saveBank() {
-    let key = $("bankGrade").value,
-      branch = profile(key).branch;
-    if (!state.freshness[branch] || state.syncBusy) return;
-    let a = read("k"),
-      code = $("code").value.trim(),
-      g = "g" + key,
-      s = "s" + $("bankSlot").value;
-    if (a.iii.some((x) => !validShortKey(x)))
-      return setStatus(
-        $("status"),
-        "Phần III: mỗi câu cần ít nhất một đáp án số hợp lệ; xóa ô thêm bị trống hoặc trùng.",
-        "warn",
-      );
-    if (!code || code.length > 40 || !valid(a, key))
-      return setStatus($("status"), "Nhập mã đề và đủ đáp án các phần đang hiển thị.", "warn");
-    let sh = { ii: a.ii, iii: a.iii };
-    setBusy(true);
-    try {
-      let r = await db("GET", undefined, undefined, branch),
-        fresh = normalizeCloud(r.data, branch),
-        node = fresh[g];
-      if (canonical(node || null) !== bankBase)
-        throw Error(
-          "Khối này đã được thay đổi bởi giáo viên khác. Sao chép phần đang nhập nếu cần, đóng và mở lại ngân hàng để tải bản mới.",
-        );
-      if (Object.entries(node?.codes || {}).some(([k, b]) => k !== s && b.code === code))
-        throw Error("Mã đề đã tồn tại trong khối.");
-      if (
-        node &&
-        canonical(sh) !== canonical(node.shared) &&
-        !confirm(
-          "Thay đổi đáp án chung sẽ áp dụng cho TẤT CẢ mã đề " + profile(key).label + ". Tiếp tục?",
-        )
-      )
-        return;
-      let next = {
-        ...fresh,
-        [g]: {
-          shared: sh,
-          codes: { ...node?.codes, [s]: { code, i: a.i } },
-        },
-      };
-      await db("PUT", next, r.etag, branch, r.data);
-      applyCloud(next, branch);
-      loadBank();
-      setStatus($("status"), "Đã lưu Firebase. Đáp án chung áp dụng cho 3 mã đề.", "ok");
-      syncCurrentLabel();
-    } catch (err) {
-      setStatus(
-        $("status"),
-        err.status === 412
-          ? "Có thay đổi đồng thời. Mở lại ngân hàng và kiểm tra trước khi lưu."
-          : err.status === 401 || err.status === 403
-            ? "Firebase không cho phép lưu. Kiểm tra quyền ghi trong Rules."
-            : "Chưa lưu: " + err.message,
-        "warn",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function importCloud(raw) {
-    let branch = profile($("bankGrade").value).branch;
-    if (!state.freshness[branch] || state.syncBusy) return;
-    let incoming;
-    try {
-      incoming = Object.keys(raw || {}).every((k) => k.startsWith("g") && EXAMS[k.slice(1)])
-        ? normalizeCloud(raw)
-        : fromLegacy(raw);
-      if (Object.keys(incoming).some((k) => EXAMS[k.slice(1)].branch !== branch))
-        throw Error("Chọn đúng nhóm THCS hoặc THPT; nhập tệp của từng nhóm riêng.");
-      if (!Object.keys(incoming).length) throw Error("Không có đáp án để nhập.");
+      const next = structuredClone(draft);
+      const selection = change(next);
+      if (selection === false) return;
+      const data = workspace(next);
+      setBusy(true);
+      message("Đang lưu…", "muted");
+      const result = await adminRequest("save", data);
+      if (!authorized()) return;
+      draft = workspace(result);
+      render(selection || grade());
+      message("Đã lưu và đồng bộ.", "ok");
     } catch (e) {
-      return setStatus($("status"), e.message, "warn");
-    }
-    if (!confirm("Nhập các mã đề chưa tồn tại vào Firebase? Không ghi đè dữ liệu đã có.")) return;
-    setBusy(true);
-    try {
-      let r = await db("GET", undefined, undefined, branch),
-        next = normalizeCloud(r.data, branch);
-      for (let [g, v] of Object.entries(incoming)) {
-        let old = next[g];
-        if (!old) {
-          next[g] = v;
-          continue;
-        }
-        if (canonical(old.shared) !== canonical(v.shared))
-          throw Error(
-            "Đáp án chung khối " + g.slice(1) + " khác Firebase. Không nhập để tránh ghi đè.",
-          );
-        for (let [s, b] of Object.entries(v.codes)) {
-          if (old.codes[s] && canonical(old.codes[s]) !== canonical(b))
-            throw Error(
-              "Vị trí mã đề " +
-                g.slice(1) +
-                " / " +
-                (Number(s.slice(1)) + 1) +
-                " đã có dữ liệu khác.",
-            );
-          if (Object.entries(old.codes).some(([k, c]) => k !== s && c.code === b.code))
-            throw Error("Trùng mã đề " + b.code);
-          old.codes[s] = b;
-        }
-      }
-      await db("PUT", next, r.etag, branch, r.data);
-      applyCloud(next, branch);
-      loadBank();
-      setStatus($("status"), "Đã nhập vào Firebase.", "ok");
-      syncCurrentLabel();
-    } catch (e) {
-      setStatus($("status"), "Chưa nhập: " + e.message, "warn");
+      message(e.message);
     } finally {
       setBusy(false);
+      dialog.scrollTop = 0;
     }
   }
-
-  function mount() {
-    $("bankGrade").onchange = async () => {
-      await refreshCloud($("bankGrade").value);
-      loadBank();
-    };
-    $("bankSlot").onchange = loadBank;
-
-    $("openBank").onclick = async () => {
-      const dialog = $("bankDialog");
-      if (
-        state.syncBusy ||
-        dialog.open ||
-        app.camera.cameraPanelOpen() ||
-        document.querySelector("dialog[open]")
-      )
-        return;
-      const grade = $("grade").value;
-      $("bankGrade").value = grade;
+  async function open() {
+    if (!authorized() || busy || dialog.open) return;
+    setBusy(true);
+    try {
+      const data = await adminRequest("load");
+      if (!authorized()) return;
+      draft = workspace(data);
       $("bankSlot").value = $("slot").value;
-      loadBank();
-      setStatus($("status"), "Đang tải đáp án…");
+      currentPane = "coursePane";
+      render(state.exam);
+      $("adminLogin").close();
       dialog.showModal();
-      await refreshCloud(grade);
-      if (dialog.open && $("bankGrade").value === grade) loadBank();
-    };
-    $("bankDialog").addEventListener("cancel", (e) => {
-      if (state.syncBusy) e.preventDefault();
+    } catch (e) {
+      if ($("adminLogin").open) setStatus($("loginStatus"), e.message, "warn");
+      else setStatus($("guide"), e.message, "warn");
+    } finally {
+      setBusy(false);
+    }
+  }
+  function launch() {
+    if (app.camera.cameraPanelOpen()) return;
+    if (authorized()) return open();
+    $("localHelp").hidden = localAdmin;
+    $("loginForm").hidden = !localAdmin;
+    $("loginForm").reset();
+    $("loginStatus").textContent = "";
+    $("adminLogin").showModal();
+  }
+  function importKeys(raw) {
+    return save((next) => {
+      const input =
+        raw.version === 23
+          ? workspace(raw)
+          : migrateLegacy(
+              flatten(
+                Object.keys(raw).every((k) => k.startsWith("g"))
+                  ? normalizeCloud(raw)
+                  : fromLegacy(raw),
+              ),
+            );
+      for (const [id, sub] of Object.entries(input.subjects)) {
+        if (next.subjects[id] && next.subjects[id] !== sub)
+          throw Error("Tên môn khác dữ liệu hiện tại.");
+        next.subjects[id] = sub;
+      }
+      for (const [id, c] of Object.entries(input.courses)) {
+        next.courses[id] ??= c;
+        for (const [s, entry] of Object.entries(input.keys[id] || {})) {
+          const k = (next.keys[id] ??= {});
+          if (k[s] && canonical(k[s]) !== canonical(entry))
+            throw Error("Trùng vị trí đã có đáp án khác.");
+          k[s] = entry;
+        }
+      }
+      if (!confirm("Nhập các mã còn thiếu và giữ dữ liệu hiện có?")) return false;
     });
-    $("closeBank").onclick = () => {
-      if (!state.syncBusy) $("bankDialog").close();
+  }
+  function mount() {
+    $("openBank").onclick = launch;
+    $("loginClose").onclick = () => $("adminLogin").close();
+    $("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      $("loginSubmit").disabled = true;
+      try {
+        const password = $("adminPassword").value;
+        $("adminPassword").value = "";
+        const result = await adminRequest("login", { password });
+        $("defaultWarning").hidden = !result.initial;
+        document.body.classList.add("administrator");
+        clearTimeout(timer);
+        timer = setTimeout(endSession, 1800000);
+        if ($("adminLogin").open) await open();
+      } catch (error) {
+        setStatus($("loginStatus"), error.message, "warn");
+      } finally {
+        $("loginSubmit").disabled = false;
+      }
     };
-
-    $("refreshCloud").onclick = () => refreshCloud();
-    refreshButtons();
-    syncLabel("Đang kết nối Firebase…");
-
-    $("save").onclick = $("saveBottom").onclick = saveBank;
-    $("export").onclick = () =>
-      download(
-        "ngan_hang_" + profile($("bankGrade").value).branch + "_v18.json",
-        JSON.stringify(branchData(state.cloud, profile($("bankGrade").value).branch), null, 2),
-        "application/json",
+    window.addEventListener("admin-end", () => {
+      clearTimeout(timer);
+      draft = null;
+      state.learnEnabled = false;
+      location.replace(location.pathname);
+      location.reload();
+    });
+    $("logout").onclick = logout;
+    $("changePassword").onsubmit = async (e) => {
+      e.preventDefault();
+      if ($("newPassword").value !== $("repeatPassword").value)
+        return message("Mật khẩu mới chưa khớp.");
+      try {
+        await adminRequest("password", {
+          current: $("currentPassword").value,
+          next: $("newPassword").value,
+        });
+        endSession();
+      } catch (e) {
+        message("Kiểm tra lại mật khẩu hiện tại và mật khẩu mới.");
+      } finally {
+        $("changePassword").reset();
+      }
+    };
+    for (const id of ["courseGrade", "newGrade"])
+      $(id).replaceChildren(
+        ...Array.from({ length: 12 }, (_, i) => new Option(String(i + 1), String(i + 1))),
       );
-    $("migrateLocal").onclick = () => importCloud(rawBank);
+    $("newGrade").value = "6";
+    $("levels").innerHTML = [1, 2, 3, 4]
+      .map((i) => "<label>" + i + ' ý đúng<input inputmode="decimal" id="level' + i + '"></label>')
+      .join("");
+    $("rulePane").oninput = preview;
+    for (const btn of document.querySelectorAll("[data-pane]"))
+      btn.onclick = () => showPane(btn.dataset.pane);
+    $("bankSubject").onchange = () => {
+      selectors("bankSubject", "bankGrade", null, true, $("bankSubject").value, courses);
+      render();
+    };
+    $("bankGrade").onchange = () => render();
+    $("bankSlot").onchange = loadBank;
+    $("updateCourse").onclick = () =>
+      save((next) => {
+        const c = next.courses[grade()],
+          name = $("subjectName").value.trim();
+        if (
+          next.subjects[c.subjectId] !== name &&
+          !confirm("Đổi tên môn cho tất cả các khối của môn này?")
+        )
+          return false;
+        next.subjects[c.subjectId] = name;
+        c.grade = $("courseGrade").value;
+        c.enabled = $("courseEnabled").checked;
+      });
+    $("addCourse").onclick = () =>
+      save((next) => {
+        const name = $("newSubject").value.trim();
+        const subjectId =
+          Object.keys(next.subjects).find(
+            (k) => next.subjects[k].toLocaleLowerCase("vi") === name.toLocaleLowerCase("vi"),
+          ) || uid("s");
+        next.subjects[subjectId] ??= name;
+        const key = uid("c");
+        next.courses[key] = {
+          ...next.courses[grade()],
+          codes: {},
+          subjectId,
+          grade: $("newGrade").value,
+          enabled: true,
+        };
+        return key;
+      });
+    $("saveRules").onclick = () =>
+      save((next) => {
+        const c = readRules();
+        if (!confirm("Áp dụng thang điểm mới cho " + courses[grade()].label + "?")) return false;
+        Object.assign(next.courses[grade()], c);
+      });
+    $("save").onclick = $("saveBottom").onclick = () =>
+      save((next) => {
+        const entry = cleanEntry(
+          { code: $("code").value.trim(), answers: read("k", courses[grade()]) },
+          next.courses[grade()],
+        );
+        (next.keys[grade()] ??= {})[slot()] = entry;
+      });
+    $("archiveKey").onclick = () =>
+      save((next) => {
+        const entry = next.keys[grade()]?.[slot()];
+        if (
+          !entry ||
+          !confirm(
+            "Gỡ mã " +
+              entry.code +
+              " khỏi môn và khối này? Máy quản trị sẽ giữ bản sao trước khi ghi.",
+          )
+        )
+          return false;
+        delete next.keys[grade()][slot()];
+      });
+    $("export").onclick = () => {
+      if (authorized() && draft)
+        download("OMR-v23.json", JSON.stringify(draft, null, 2), "application/json");
+    };
     $("import").onchange = async (e) => {
       try {
-        if (e.target.files[0]) await importCloud(JSON.parse(await e.target.files[0].text()));
-      } catch (err) {
-        setStatus($("status"), "Không đọc được JSON: " + err.message, "warn");
+        const file = e.target.files[0];
+        if (file && file.size <= 1048576) await importKeys(JSON.parse(await file.text()));
+        else message("Tệp vượt 1 MB.");
+      } catch {
+        message("Không đọc được bản sao.");
       } finally {
         e.target.value = "";
       }
     };
+    $("migrateLocal").onclick = () => importKeys(safeJSON(store, {}));
+    dialog.oncancel = (e) => {
+      if (busy) e.preventDefault();
+    };
+    $("closeBank").onclick = () => {
+      if (!busy) dialog.close();
+    };
+    dialog.onclose = () => {
+      $("changePassword").reset();
+      $("key").replaceChildren();
+      courses = {};
+      draft = null;
+      app.keys.refreshCloud();
+    };
+    if (localAdmin && location.hash === "#admin") {
+      history.replaceState(null, "", location.pathname);
+      launch();
+    }
   }
-
-  return { mount, refreshCloud };
+  return { mount };
 }

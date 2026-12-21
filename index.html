@@ -3,18 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; connect-src 'self' https://gvcn-2627-default-rtdb.asia-southeast1.firebasedatabase.app"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f6f7fb" />
-    <title>Chấm bài Lịch sử – Địa lí 6–11 · OMR V22.5</title>
+    <title>Chấm phiếu trắc nghiệm · OMR V23.0</title>
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/layout.css" />
     <link rel="stylesheet" href="./styles/camera.css" />
     <link rel="stylesheet" href="./styles/dialogs.css" />
     <link rel="stylesheet" href="./styles/responsive-print.css" />
     <link rel="stylesheet" href="./styles/review.css" />
+    <link rel="stylesheet" href="./styles/admin.css" />
   </head>
   <body>
     <header>
@@ -41,7 +47,7 @@
           </svg>
           <div>
             <h1>Chấm phiếu</h1>
-            <p>Lịch sử &amp; Địa lí · Khối 6–11</p>
+            <p>Quét và chấm trắc nghiệm</p>
           </div>
         </div>
         <div class="tools">
@@ -60,19 +66,13 @@
               </svg>
             </button>
           </div>
-          <button id="learnOpen" class="quiet">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" />
-            </svg>
-            Mẫu OMR
-          </button>
           <button id="openBank">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M5 4a2 2 0 0 1 2-2h12v16H7a2 2 0 1 0 0 4h12M5 4v16m13-2v4M9 9l2 2 4-5"
               />
             </svg>
-            Đáp án
+            Quản trị
           </button>
         </div>
       </div>
@@ -89,27 +89,13 @@
                 <path d="M8 8h8m-8 8h6" /></svg
               >Quét phiếu
             </h2>
-            <span class="version">OMR 22.5</span>
+            <span class="version">OMR 23.0</span>
           </div>
           <div class="exam-picker">
-            <label class="grade-picker" for="grade"
-              >Môn / khối<select id="grade">
-                <optgroup label="THCS – Lịch sử và Địa lí">
-                  <option value="6">LS&amp;ĐL 6</option>
-                  <option value="7">LS&amp;ĐL 7</option>
-                  <option value="8">LS&amp;ĐL 8</option>
-                  <option value="9">LS&amp;ĐL 9</option>
-                </optgroup>
-                <optgroup label="THPT – Địa lí">
-                  <option value="dl10">Địa lí 10</option>
-                  <option value="dl11">Địa lí 11</option>
-                </optgroup>
-                <optgroup label="THPT – Lịch sử">
-                  <option value="ls10">Lịch sử 10</option>
-                  <option value="ls11">Lịch sử 11</option>
-                </optgroup>
-              </select></label
-            >
+            <label class="grade-picker">Môn<select id="subject"></select></label
+            ><label class="grade-picker"
+              >Khối<select id="grade"></select
+            ></label>
             <div class="code-picker">
               <span class="picker-label" id="codeLabel">Mã đề</span
               ><select
@@ -186,24 +172,11 @@
           Đang mở camera…
         </p>
         <div id="liveSelect">
-          <label class="grade-picker" for="liveGrade"
-            >Môn / khối<select id="liveGrade">
-              <optgroup label="THCS – Lịch sử và Địa lí">
-                <option value="6">LS&amp;ĐL 6</option>
-                <option value="7">LS&amp;ĐL 7</option>
-                <option value="8">LS&amp;ĐL 8</option>
-                <option value="9">LS&amp;ĐL 9</option>
-              </optgroup>
-              <optgroup label="THPT – Địa lí">
-                <option value="dl10">Địa lí 10</option>
-                <option value="dl11">Địa lí 11</option>
-              </optgroup>
-              <optgroup label="THPT – Lịch sử">
-                <option value="ls10">Lịch sử 10</option>
-                <option value="ls11">Lịch sử 11</option>
-              </optgroup>
-            </select></label
-          >
+          <label class="grade-picker"
+            >Môn<select id="liveSubject"></select></label
+          ><label class="grade-picker"
+            >Khối<select id="liveGrade"></select
+          ></label>
           <div class="code-picker">
             <span class="picker-label" id="liveCodeLabel">Mã đề</span
             ><select
@@ -258,7 +231,7 @@
         </div>
         <p id="liveLegend" class="legend" hidden>
           <span class="ok">Ô đã đọc</span
-          ><span class="bad">Điểm và đáp án đúng</span
+          ><span class="bad">Điểm trên phiếu</span
           ><span class="warn">Cần soát</span>
         </p>
         <div id="liveActions">
@@ -421,7 +394,7 @@
           ></canvas>
           <p class="legend">
             <span class="ok">Ô đã đọc</span
-            ><span class="bad">Điểm và đáp án đúng</span
+            ><span class="bad">Điểm trên phiếu</span
             ><span class="warn">Cần soát</span>
           </p>
           <p id="qualityText" class="muted small"></p>
@@ -432,7 +405,7 @@
           <button id="record" class="primary" disabled>Lưu kết quả</button>
         </div>
         <details id="editDetails">
-          <summary>Nhập hoặc sửa bài làm</summary>
+          <summary>Kiểm tra bài đã quét</summary>
           <p class="muted small">Có thể sửa đáp án rồi bấm Cập nhật điểm.</p>
           <div id="answers"></div>
           <button id="mark" class="primary">Cập nhật điểm</button
@@ -453,63 +426,203 @@
           ></canvas>
         </div>
       </dialog>
-      <dialog id="bankDialog">
+      <dialog id="adminLogin" aria-labelledby="loginTitle">
         <div class="modal-head">
-          <h2>Ngân hàng đáp án</h2>
+          <h2 id="loginTitle">Quản trị OMR</h2>
+          <button id="loginClose" aria-label="Đóng">Đóng ×</button>
+        </div>
+        <div id="localHelp" hidden>
+          <p>
+            Quản trị chỉ mở trên máy đã cài dịch vụ OMR. Trên máy đó, chạy
+            <b>Quan-tri-OMR.cmd</b> nếu dịch vụ chưa hoạt động.
+          </p>
+          <a
+            href="http://127.0.0.1:48723/#admin"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="admin-link"
+            >Mở quản trị trên máy này ↗</a
+          >
+        </div>
+        <form id="loginForm" hidden>
+          <label
+            >Mật khẩu quản trị<input
+              id="adminPassword"
+              type="password"
+              autocomplete="current-password"
+              maxlength="128"
+              required
+          /></label>
+          <p id="loginStatus" role="status"></p>
+          <button class="primary" id="loginSubmit">Đăng nhập</button>
+        </form>
+      </dialog>
+      <dialog id="bankDialog" aria-labelledby="adminTitle">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">OMR · Quản trị</span>
+            <h2 id="adminTitle">Thiết lập chấm</h2>
+          </div>
           <button id="closeBank">Đóng ×</button>
         </div>
-        <p class="muted">
-          24 mã đề · 3 mã/môn–khối · II/III dùng chung · Firebase
+        <nav id="adminTabs" aria-label="Quản lý">
+          <button data-pane="coursePane">Môn và khối</button>
+          <button data-pane="rulePane">Thang điểm</button>
+          <button data-pane="keyPane">Đáp án</button>
+          <button id="learnOpen">Mẫu OMR</button>
+          <button data-pane="securityPane">Bảo mật</button>
+        </nav>
+        <p id="defaultWarning" class="warn" hidden>
+          Bạn đang dùng mật khẩu mặc định. Hãy đổi trong mục Bảo mật.
         </p>
-        <div class="row">
-          <label
-            >Môn / khối
-            <select id="bankGrade">
-              <optgroup label="THCS – Lịch sử và Địa lí">
-                <option value="6">LS&amp;ĐL 6</option>
-                <option value="7">LS&amp;ĐL 7</option>
-                <option value="8">LS&amp;ĐL 8</option>
-                <option value="9">LS&amp;ĐL 9</option>
-              </optgroup>
-              <optgroup label="THPT – Địa lí">
-                <option value="dl10">Địa lí 10</option>
-                <option value="dl11">Địa lí 11</option>
-              </optgroup>
-              <optgroup label="THPT – Lịch sử">
-                <option value="ls10">Lịch sử 10</option>
-                <option value="ls11">Lịch sử 11</option>
-              </optgroup>
-            </select></label
-          ><label
-            >Vị trí
-            <select id="bankSlot">
-              <option value="0">Mã 1</option>
-              <option value="1">Mã 2</option>
-              <option value="2">Mã 3</option>
-            </select></label
-          ><label
-            >Tên mã đề <input id="code" size="8" placeholder="VD: 301"
-          /></label>
+        <div class="admin-pair" id="adminPair">
+          <label>Môn<select id="bankSubject"></select></label
+          ><label>Khối<select id="bankGrade"></select></label>
         </div>
-        <div class="row">
-          <button id="save" class="primary">Lưu đáp án</button>
-        </div>
-        <details class="bank-tools">
-          <summary>Nhập, xuất và sao lưu</summary>
-          <div class="row">
-            <button id="export">Xuất JSON</button
-            ><button id="migrateLocal">Chuyển đáp án V7</button
-            ><label
-              >Nhập JSON
-              <input type="file" id="import" accept=".json,application/json"
+        <p id="status" role="status"></p>
+        <section id="coursePane" class="admin-pane">
+          <div class="admin-card">
+            <h3>Môn và khối đang chọn</h3>
+            <div class="admin-pair">
+              <label>Tên môn<input id="subjectName" maxlength="64" /></label
+              ><label>Khối<select id="courseGrade"></select></label>
+            </div>
+            <label class="inline"
+              ><input type="checkbox" id="courseEnabled" />Hiển thị khi
+              chấm</label
+            >
+            <button class="primary" id="updateCourse">Lưu thay đổi</button>
+          </div>
+          <div class="admin-card">
+            <h3>Thêm môn hoặc khối</h3>
+            <div class="admin-pair">
+              <label
+                >Tên môn<input
+                  id="newSubject"
+                  placeholder="Tên mới hoặc môn có sẵn"
+                  maxlength="64"
+                  list="subjectList" /></label
+              ><label>Khối<select id="newGrade"></select></label>
+            </div>
+            <datalist id="subjectList"></datalist>
+            <p class="muted small">
+              Khối mới dùng thang điểm đang chọn. Có thể điều chỉnh ở mục Thang
+              điểm.
+            </p>
+            <button id="addCourse">+ Thêm môn và khối</button>
+          </div>
+          <div id="courseList"></div>
+        </section>
+        <section class="admin-pane" id="rulePane" hidden>
+          <div class="admin-card">
+            <div class="admin-summary">
+              <h3>Cấu trúc phiếu</h3>
+              <strong id="ruleTotal"></strong>
+            </div>
+            <div class="admin-grid">
+              <label
+                >Câu phần I<input
+                  id="nI"
+                  type="number"
+                  step="1"
+                  min="1"
+                  max="12" /></label
+              ><label
+                >Câu phần II<input
+                  id="nII"
+                  type="number"
+                  min="0"
+                  max="4" /></label
+              ><label
+                >Câu phần III<input id="nIII" type="number" min="0" max="4"
+              /></label>
+            </div>
+            <div class="admin-grid">
+              <label
+                >Điểm mỗi câu I<input
+                  id="choicePoints"
+                  inputmode="decimal" /></label
+              ><label
+                >Điểm mỗi câu III<input id="shortPoints" inputmode="decimal"
+              /></label>
+            </div>
+            <h3>Phần II · Điểm theo số ý đúng</h3>
+            <div id="levels" class="admin-grid"></div>
+            <p class="small muted" id="pointNote"></p>
+            <button id="saveRules" class="primary">Lưu thang điểm</button>
+          </div>
+        </section>
+        <section class="admin-pane" id="keyPane" hidden>
+          <div class="admin-pair">
+            <label
+              >Vị trí<select id="bankSlot">
+                <option value="0">Mã 1</option>
+                <option value="1">Mã 2</option>
+                <option value="2">Mã 3</option>
+              </select></label
+            >
+            <label
+              >Tên mã đề<input id="code" maxlength="40" autocomplete="off"
             /></label>
           </div>
-        </details>
-        <p id="status" class="status muted"></p>
-        <div id="key"></div>
-        <button id="saveBottom" class="primary" style="margin-top: 12px">
-          Lưu đáp án
-        </button>
+          <div class="row">
+            <button id="save" class="primary">Lưu đáp án</button
+            ><button id="archiveKey">Gỡ mã đề</button>
+          </div>
+          <details class="bank-tools">
+            <summary>Nhập và sao lưu</summary>
+            <div class="row">
+              <button id="export">Xuất bản sao JSON</button
+              ><button id="migrateLocal">Nhập kho cũ trên máy</button
+              ><label
+                >Nhập JSON<input
+                  type="file"
+                  id="import"
+                  accept=".json,application/json"
+              /></label>
+            </div>
+          </details>
+          <p class="small muted">
+            Mỗi mã đề có đáp án riêng cho cả ba phần. Chỉ mã đang chọn được cập
+            nhật.
+          </p>
+          <div id="key"></div>
+          <button id="saveBottom" class="primary">Lưu đáp án</button>
+        </section>
+        <section class="admin-pane" id="securityPane" hidden>
+          <div class="admin-card">
+            <h3>Đổi mật khẩu trên máy này</h3>
+            <form id="changePassword">
+              <label
+                >Mật khẩu hiện tại<input
+                  id="currentPassword"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+              /></label>
+              <label
+                >Mật khẩu mới · tối thiểu 10 ký tự<input
+                  id="newPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+                  minlength="10"
+                  maxlength="128"
+              /></label>
+              <label
+                >Nhập lại mật khẩu mới<input
+                  id="repeatPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  required
+              /></label>
+              <button class="primary">Đổi mật khẩu và đăng xuất</button>
+            </form>
+          </div>
+        </section>
+        <div class="admin-footer">
+          <span id="adminInfo"></span><button id="logout">Đăng xuất</button>
+        </div>
       </dialog>
     </main>
 
@@ -590,7 +703,11 @@
         <h2 id="learnTitle">Mẫu huấn luyện OMR</h2>
         <button id="learnClose">Đóng ×</button>
       </div>
-      <b>Mẫu trên thiết bị này</b>
+      <div class="admin-summary">
+        <span id="remoteCount" class="small muted" role="status"></span
+        ><button id="downloadSamples">Xuất mẫu Firebase</button>
+      </div>
+      <h3>Mẫu trên thiết bị này</h3>
       <div class="learn-kpis">
         <div><b id="learnGroups">0</b>Nhóm đã lưu</div>
         <div><b id="learnCells">0</b>Ô có nhãn</div>

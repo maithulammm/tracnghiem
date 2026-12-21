@@ -1,95 +1,128 @@
 import { $, id } from "../utils/dom.js";
 import { state } from "../state/store.js";
-import { grades, profile } from "../data/exams.js";
+import { profiles, profile, scale, slots } from "../data/exams.js";
 import { safeJSON, selectionStore } from "../utils/storage.js";
 import { form, read } from "./AnswerForm.js";
 import { cancelJob } from "../services/omr-client.js";
 
+export function selectors(
+  subject,
+  grade,
+  preferred,
+  all = false,
+  filter = null,
+  source = profiles(),
+) {
+  const rows = Object.entries(source).filter(([, c]) => all || c.enabled);
+  const names = new Map(rows.map(([, c]) => [c.subjectId, c.subject]));
+  const sub = filter ?? rows.find(([key]) => key === preferred)?.[1].subjectId;
+  $(subject).replaceChildren(...Array.from(names, ([id, name]) => new Option(name, id)));
+  if (names.has(sub)) $(subject).value = sub;
+  const items = rows
+    .filter(([, c]) => c.subjectId === $(subject).value)
+    .sort((a, b) => a[1].grade - b[1].grade);
+  $(grade).replaceChildren(
+    ...items.map(([id, c]) => new Option(c.grade + (c.enabled ? "" : " · Ẩn"), id)),
+  );
+  if (items.some(([id]) => id === preferred)) $(grade).value = preferred;
+}
 export function createExamPicker(app) {
-  let activeSelection = "";
+  let active = "";
+  const old = safeJSON(selectionStore, {});
   function renderCodeTiles(selectId, tilesId) {
-    let select = $(selectId),
-      wrap = $(tilesId);
-    wrap.replaceChildren(
+    const select = $(selectId);
+    $(tilesId).replaceChildren(
       ...Array.from(select.options, (o) => {
-        let btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "code-tile";
-        btn.textContent = o.text.includes("chưa lưu") ? "Mã " + (Number(o.value) + 1) : o.text;
-        btn.title = o.text;
-        btn.setAttribute("aria-label", o.text);
-        btn.setAttribute("aria-pressed", String(select.value === o.value));
-        if (o.text.includes("chưa lưu")) btn.classList.add("empty");
-        btn.onclick = () => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "code-tile";
+        b.textContent = o.dataset.empty ? "Mã " + (Number(o.value) + 1) : o.text;
+        b.title = o.text;
+        b.setAttribute("aria-label", o.text);
+        b.setAttribute("aria-pressed", String(select.value === o.value));
+        if (o.dataset.empty) b.classList.add("empty");
+        b.onclick = () => {
           if (select.value !== o.value) {
             select.value = o.value;
             select.dispatchEvent(new Event("change", { bubbles: true }));
           }
         };
-        return btn;
+        return b;
       }),
     );
   }
-  function populateSlots(preferred) {
-    let slot = $("slot"),
-      old = preferred ?? slot.value ?? "0";
-    slot.replaceChildren(
-      ...[0, 1, 2].map((n) => {
-        let b = state.bank[$("grade").value + "-" + n];
-        return new Option(b ? b.code : `Mã ${n + 1} – chưa lưu`, String(n));
+  function populateSlots(wanted) {
+    const sel = $("slot"),
+      cfg = profile($("grade").value);
+    const chosen = wanted ?? sel.value;
+    sel.replaceChildren(
+      ...slots.map((s) => {
+        const code = cfg.codes?.["s" + s];
+        const o = new Option(code || "Mã " + (Number(s) + 1) + " – chưa lưu", s);
+        if (!code) o.dataset.empty = "1";
+        return o;
       }),
     );
-    slot.value = ["0", "1", "2"].includes(old) ? old : "0";
+    sel.value = slots.includes(chosen) ? chosen : "0";
     renderCodeTiles("slot", "slotTiles");
   }
   function updateSelection(invalidate = false) {
-    let b = state.bank[id()],
-      newId = id(),
-      cfg = profile($("grade").value);
     state.exam = $("grade").value;
-    state.cloudFresh = state.freshness[cfg.branch];
-    $("examSpec").textContent =
-      `Phần I · 12 câu　 II · ${cfg.nII} câu` + (cfg.nIII ? `　 III · ${cfg.nIII} câu` : "");
-    $("selectedStatus").textContent = b
-      ? state.cloudFresh
-        ? "Đã có đáp án chuẩn"
-        : "Đáp án đã tải · chưa đồng bộ"
-      : "Chưa có đáp án chuẩn.";
+    const current = id(),
+      cfg = profile(state.exam),
+      b = state.bank[current];
+    state.cloudFresh = state.synced === current;
+    $("examSpec").textContent = [
+      "I · " + cfg.nI,
+      cfg.nII ? "II · " + cfg.nII : "",
+      cfg.nIII ? "III · " + cfg.nIII : "",
+      "Tổng " + scale(state.exam) + " điểm",
+    ]
+      .filter(Boolean)
+      .join("   /   ");
+    $("selectedStatus").textContent = !state.cloudFresh
+      ? "Chờ đồng bộ"
+      : b
+        ? "Đã có đáp án"
+        : "Mã đề chưa có đáp án";
     $("selectedStatus").className = b && state.cloudFresh ? "ok" : "warn";
     try {
       localStorage.setItem(
         selectionStore,
-        JSON.stringify({ grade: $("grade").value, slot: $("slot").value }),
+        JSON.stringify({ grade: state.exam, slot: $("slot").value }),
       );
     } catch {}
-    if (invalidate || activeSelection !== newId) {
+    if (invalidate || current !== active) {
       state.last = null;
       $("record").disabled = true;
-      if (state.recognized) {
-        $("report").textContent = "Mã đề hoặc đáp án đã thay đổi. Hãy kiểm tra rồi chấm lại.";
-        app.results.renderGrade(read("a"), state.reviewPending);
-      } else $("report").textContent = "";
+      if (state.recognized) app.results.renderGrade(read("a"), state.reviewPending);
+      else $("report").textContent = "";
     }
     renderCodeTiles("slot", "slotTiles");
-    activeSelection = newId;
+    active = current;
   }
-
+  function selectCourse() {
+    state.scanGeneration++;
+    cancelJob();
+    app.results.resetCurrent({ dropImage: true });
+    populateSlots("0");
+    updateSelection(true);
+    app.keys.refreshCloud();
+  }
   function mount() {
-    const oldSel = safeJSON(selectionStore, {});
-    if (grades.includes(oldSel.grade)) $("grade").value = oldSel.grade;
-    populateSlots(oldSel.slot);
+    selectors("subject", "grade", old.grade);
+    populateSlots(old.slot);
     form("answers", "a");
     updateSelection();
-    $("grade").onchange = () => {
-      state.scanGeneration++;
-      cancelJob();
-      app.results.resetCurrent({ dropImage: true });
-      populateSlots("0");
+    $("subject").onchange = () => {
+      selectors("subject", "grade", null, false, $("subject").value);
+      selectCourse();
+    };
+    $("grade").onchange = selectCourse;
+    $("slot").onchange = () => {
       updateSelection(true);
       app.keys.refreshCloud();
     };
-    $("slot").onchange = () => updateSelection(true);
   }
-
-  return { mount, populateSlots, updateSelection, renderCodeTiles };
+  return { mount, populateSlots, updateSelection, renderCodeTiles, old };
 }

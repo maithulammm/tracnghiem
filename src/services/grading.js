@@ -6,8 +6,8 @@ function calculate(a, k, grade = "6") {
     p = [0, 0, 0],
     partII = [],
     rows = [];
-  for (let j = 0; j < 12; j++) {
-    let s = a.i[j] === k.i[j] ? 25 : 0;
+  for (let j = 0; j < cfg.nI; j++) {
+    let s = a.i[j] === k.i[j] ? cfg.choicePoints : 0;
     p[0] += s;
     rows.push(["I – " + (j + 1), a.i[j], k.i[j], s / 100, ""]);
   }
@@ -19,7 +19,7 @@ function calculate(a, k, grade = "6") {
       n += ok ? 1 : 0;
       detail.push("abcd"[j % 4] + ": " + (ok ? "✓" : "✗"));
     }
-    let s = [0, 10, 25, 50, 100][n];
+    let s = cfg.levels[n];
     p[1] += s;
     partII.push(s / 100);
     rows.push([
@@ -51,7 +51,7 @@ function correctionCells(a, k, cells, grade = "6") {
     let c = cells.find((v) => v.grid === grid && v.row === row && v.col === col);
     if (c) out.push(c);
   }
-  for (let j = 0; j < 12; j++)
+  for (let j = 0; j < profile(grade).nI; j++)
     if (a.i[j] !== k.i[j]) add(j < 10 ? 0 : 1, j < 10 ? j : j - 10, "ABCD".indexOf(k.i[j]));
   for (let j = 0; j < profile(grade).nII * 4; j++)
     if (a.ii[j] !== k.ii[j]) add(iiGrid(Math.floor(j / 4)), j % 4, "ĐS".indexOf(k.ii[j]));

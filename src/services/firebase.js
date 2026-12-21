@@ -1,10 +1,7 @@
 import { EXAMS, slots } from "../data/exams.js";
 import { legacyShort, valid, validEntry } from "../utils/validation.js";
-import { canonical, copy } from "../utils/storage.js";
+import { canonical } from "../utils/storage.js";
 
-const DB =
-  "https://gvcn-2627-default-rtdb.asia-southeast1.firebasedatabase.app/omr_lsdl_hki_v8.json";
-const DB_THPT = DB.replace("omr_lsdl_hki_v8", "omr_thpt_hki_v15");
 function normalizeCloud(raw, branch = null) {
   if (raw === null) return {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw))
@@ -63,64 +60,29 @@ function fromLegacy(b) {
   }
   return normalizeCloud(out);
 }
-function branchData(data, branch) {
-  return Object.fromEntries(
-    Object.entries(data).filter(([g]) => EXAMS[g.slice(1)]?.branch === branch),
-  );
-}
-// PUT replaces a whole branch. Keep the original spelling of untouched short answers.
-function wireData(data, previous) {
-  let out = copy(data);
-  for (const [key, v] of Object.entries(out)) {
-    const old = previous?.[key]?.shared?.iii;
-    if (!v.shared.iii.length) delete v.shared.iii;
-    else if (old)
-      v.shared.iii = v.shared.iii.map((value, i) =>
-        old[i] != null && canonical(legacyShort(old[i])) === canonical(value) ? old[i] : value,
-      );
-  }
-  return out;
-}
 
-async function request(url, opt = {}) {
-  let controller = new AbortController(),
-    t = setTimeout(() => controller.abort(), 12000);
+const root =
+  "https://gvcn-2627-default-rtdb.asia-southeast1.firebasedatabase.app/omr_v23/workspace";
+async function get(path) {
+  const ctl = new AbortController(),
+    timer = setTimeout(() => ctl.abort(), 12000);
   try {
-    let r = await fetch(url, {
-      ...opt,
-      signal: controller.signal,
+    const res = await fetch(root + "/" + path + ".json", {
+      method: "GET",
+      signal: ctl.signal,
       cache: "no-store",
+      redirect: "error",
       referrerPolicy: "no-referrer",
     });
-    let d = await r.json().catch(() => null);
-    if (!r.ok) {
-      let e = Error(
-        d?.error?.message || (typeof d?.error === "string" ? d.error : "HTTP " + r.status),
-      );
-      e.status = r.status;
-      throw e;
-    }
-    return { data: d, etag: r.headers.get("ETag") };
-  } catch (e) {
-    if (e.name === "AbortError") throw Error("Hết thời gian kết nối. Thử lại.");
-    throw e;
+    if (!res.ok) throw Error("Không tải được dữ liệu chấm.");
+    return await res.json();
   } finally {
-    clearTimeout(t);
+    clearTimeout(timer);
   }
 }
-async function db(method = "GET", data, etag, branch, previous) {
-  let headers = {};
-  if (method === "GET") headers["X-Firebase-ETag"] = "true";
-  else {
-    if (!etag) throw Error("Không lấy được phiên bản dữ liệu, dừng lưu để tránh ghi đè.");
-    headers["If-Match"] = etag;
-    headers["Content-Type"] = "application/json";
-  }
-  return request(branch === "thpt" ? DB_THPT : DB, {
-    method,
-    headers,
-    ...(method === "PUT" ? { body: JSON.stringify(wireData(data, previous)) } : {}),
-  });
+export const directory = () => get("directory");
+export function marking(id, slot) {
+  if (!/^[a-z0-9_]{1,40}$/.test(id) || !slots.includes(slot)) throw Error("Mã không hợp lệ");
+  return get("grading/" + id + "/s" + slot);
 }
-
-export { DB, normalizeCloud, flatten, db, fromLegacy, branchData, request };
+export { normalizeCloud, flatten, fromLegacy };

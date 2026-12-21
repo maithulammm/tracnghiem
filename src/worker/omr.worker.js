@@ -8,6 +8,7 @@ self.onmessage = (e) => {
       result = recognizeAdaptive(gray, {
         fast: !!e.data.fast,
         modeHint: e.data.modeHint || 0,
+        nI: e.data.nI ?? 12,
         nII: e.data.nII ?? 3,
         nIII: e.data.nIII ?? 4,
         progress: (message) => self.postMessage({ type: "progress", message }),

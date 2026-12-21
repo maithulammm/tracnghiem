@@ -1,3 +1,4 @@
+import { selectors } from "./ExamPicker.js";
 import { drawOverlay, paintSnapshot } from "./CameraPreview.js";
 import { $, fmt, id, setStatus } from "../utils/dom.js";
 import { state } from "../state/store.js";
@@ -8,7 +9,7 @@ import { advanceCandidate, captureAdvice } from "../services/capture-quality.js"
 import { frameChanged, makeTrack, matchMotion, signature, toSmall } from "../services/motion.js";
 import { calculate } from "../services/grading.js";
 import { form, read } from "./AnswerForm.js";
-import { profile } from "../data/exams.js";
+import { profile, scale } from "../data/exams.js";
 
 export function createCameraScanner(app) {
   // Live tracking: the real video remains visible. The worker verifies marks on new frames;
@@ -74,10 +75,8 @@ export function createCameraScanner(app) {
       setStatus($("cameraStatus"), text, kind);
   }
   function syncLiveSelectors() {
-    $("liveGrade").value = $("grade").value;
-    $("liveSlot").replaceChildren(
-      ...Array.from($("slot").options, (o) => new Option(o.text, o.value)),
-    );
+    selectors("liveSubject", "liveGrade", $("grade").value);
+    $("liveSlot").replaceChildren(...Array.from($("slot").options, (o) => o.cloneNode(true)));
     $("liveSlot").value = $("slot").value;
     app.exam.renderCodeTiles("liveSlot", "liveSlotTiles");
   }
@@ -266,7 +265,7 @@ export function createCameraScanner(app) {
     if (b && validEntry(b, $("grade").value)) {
       let r = calculate(a, b.answers, $("grade").value);
       $("liveScore").innerHTML =
-        `<div class="live-score-line"><strong>${fmt(r.total)}<small> / 7</small></strong><span>I: ${fmt(r.p[0])} · II: ${fmt(r.p[1])}${profile($("grade").value).nIII ? " · III: " + fmt(r.p[2]) : ""}${pending ? " · Tạm tính" : hasUnreviewedFlags() ? " · Có ô cam" : ""}</span></div>${app.results.partIIHtml(r)}`;
+        `<div class="live-score-line"><strong>${fmt(r.total)}<small> / ${scale(state.exam)}</small></strong><span>I: ${fmt(r.p[0])}${profile(state.exam).nII ? " · II: " + fmt(r.p[1]) : ""}${profile($("grade").value).nIII ? " · III: " + fmt(r.p[2]) : ""}${pending ? " · Tạm tính" : hasUnreviewedFlags() ? " · Có ô cam" : ""}</span></div>${app.results.partIIHtml(r)}`;
     } else $("liveScore").textContent = "Chưa có đáp án chuẩn";
     $("liveScore").hidden = false;
     $("liveScore").classList.toggle("pending", pending || hasUnreviewedFlags() || !b);
@@ -286,7 +285,7 @@ export function createCameraScanner(app) {
     if (b && validEntry(b, $("grade").value)) {
       let r = calculate(d.a, b.answers, $("grade").value);
       $("liveScore").innerHTML =
-        `<div class="live-score-line"><strong>${fmt(r.total)}<small> / 7</small></strong><span>Đang đối chiếu ${count}/${need}</span></div>${app.results.partIIHtml(r)}`;
+        `<div class="live-score-line"><strong>${fmt(r.total)}<small> / ${scale(state.exam)}</small></strong><span>Đang đối chiếu ${count}/${need}</span></div>${app.results.partIIHtml(r)}`;
     } else $("liveScore").textContent = "Chưa có đáp án chuẩn";
   }
   function commitLive(d, frame, rotation = 0) {
@@ -644,6 +643,10 @@ export function createCameraScanner(app) {
       openCamera($("cameraSelect").value);
     };
     $("closeCamera").onclick = closeCameraPanel;
+    $("liveSubject").onchange = () => {
+      selectors("liveSubject", "liveGrade", null, false, $("liveSubject").value);
+      $("liveGrade").onchange();
+    };
     $("liveGrade").onchange = () => {
       liveRevision++;
       state.scanGeneration++;
@@ -651,7 +654,7 @@ export function createCameraScanner(app) {
       liveBusy = false;
       app.results.resetCurrent({ dropImage: true });
       clearLive();
-      $("grade").value = $("liveGrade").value;
+      selectors("subject", "grade", $("liveGrade").value);
       form("answers", "a");
       app.exam.populateSlots("0");
       app.exam.updateSelection(true);
@@ -663,6 +666,7 @@ export function createCameraScanner(app) {
       $("slot").value = $("liveSlot").value;
       app.exam.updateSelection(true);
       app.exam.renderCodeTiles("liveSlot", "liveSlotTiles");
+      app.keys.refreshCloud();
       selectionChanged();
     };
     $("autoToggle").onchange = () => {

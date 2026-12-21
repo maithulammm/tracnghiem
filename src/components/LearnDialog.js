@@ -1,7 +1,6 @@
 import { $, download, setStatus } from "../utils/dom.js";
 import {
   LEARN_SCHEMA,
-  LEARN_URL,
   alreadyInSnapshot,
   explainLearnQueue,
   learnAll,
@@ -10,7 +9,7 @@ import {
   sendLearnQueue,
 } from "../services/learning-db.js";
 import { state } from "../state/store.js";
-import { request } from "../services/firebase.js";
+import { adminRequest, authorized } from "../services/admin.js";
 
 export function createLearnDialog() {
   let learnBusy = false;
@@ -18,6 +17,7 @@ export function createLearnDialog() {
     setStatus($("learnStatus"), msg, kind);
   }
   async function refreshLearn() {
+    if (!authorized()) return;
     try {
       let rows = await learnAll();
       $("learnGroups").textContent = rows.length;
@@ -47,14 +47,22 @@ export function createLearnDialog() {
   }
   function setLearnBusy(b) {
     learnBusy = b;
-    for (let id of ["learnUpload", "learnExport", "learnDelete", "learnClose"]) $(id).disabled = b;
+    for (let id of ["downloadSamples", "learnUpload", "learnExport", "learnDelete", "learnClose"])
+      $(id).disabled = b;
   }
 
   function mount() {
     $("learnEnabled").onchange = (e) => {
+      if (!authorized()) return;
       state.learnEnabled = e.target.checked;
     };
     $("learnOpen").onclick = () => {
+      if (!authorized()) return;
+      adminRequest("samples")
+        .then((r) => ($("remoteCount").textContent = r.count + " nhóm đã lưu trên Firebase"))
+        .catch(() => {
+          $("remoteCount").textContent = "Chưa tải được kho đám mây";
+        });
       $("learnEnabled").checked = state.learnEnabled;
       $("learnDialog").showModal();
       refreshLearn();
@@ -65,8 +73,22 @@ export function createLearnDialog() {
     $("learnDialog").addEventListener("cancel", (e) => {
       if (learnBusy) e.preventDefault();
     });
+    $("downloadSamples").onclick = async () => {
+      if (!authorized() || learnBusy) return;
+      setLearnBusy(true);
+      try {
+        const rows = await adminRequest("exportSamples");
+        if (!authorized()) return;
+        download("omr_v23_mau_firebase.json", JSON.stringify(rows), "application/json");
+        learnStatus("Đã xuất " + Object.keys(rows).length + " nhóm từ Firebase.", "ok");
+      } catch (e) {
+        learnStatus(e.message, "warn");
+      } finally {
+        setLearnBusy(false);
+      }
+    };
     $("learnExport").onclick = async () => {
-      if (learnBusy) return;
+      if (!authorized() || learnBusy) return;
       setLearnBusy(true);
       try {
         let rows = await learnAll();
@@ -91,6 +113,7 @@ export function createLearnDialog() {
     };
     $("learnDelete").onclick = async () => {
       if (
+        !authorized() ||
         learnBusy ||
         !confirm(
           "Xóa tất cả mẫu trên thiết bị này? Mẫu đã gửi Firebase không bị xóa. Nên xuất JSON trước.",
@@ -110,6 +133,7 @@ export function createLearnDialog() {
     };
     $("learnUpload").onclick = async () => {
       if (
+        !authorized() ||
         learnBusy ||
         !confirm(
           "Gửi các mẫu ô tô đã xác minh lên nhánh Firebase dùng chung? Không gửi tên, điểm, số phách hoặc ảnh toàn phiếu. Chỉ gửi nếu nhà trường cho phép.",
@@ -127,11 +151,7 @@ export function createLearnDialog() {
           rows,
           async (id, payload) => {
             if (await alreadyInSnapshot(id, payload)) return "snapshot";
-            await request(LEARN_URL + "/" + id + ".json", {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload),
-            });
+            await adminRequest("sample", { id, payload });
             return "uploaded";
           },
           learnMarkSent,

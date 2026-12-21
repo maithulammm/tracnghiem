@@ -1,9 +1,7 @@
-import { DB } from "./firebase.js";
 import { LEARN_SNAPSHOT21 } from "../data/learn-snapshot.js";
 
 // V14: verified examples only. Labels describe visible marks, not correctness.
 // No online weight updates, no upload without a separate, explicit action.
-const LEARN_URL = DB.replace("/omr_lsdl_hki_v8.json", "/omr_training_v14");
 const LEARN_DB = "lsdl-omr-learning-v14",
   LEARN_SCHEMA = "omr-bubbles-v14.1";
 function semanticSample(p) {
@@ -218,7 +216,7 @@ function explainLearnQueue(result) {
     message +=
       " Firebase từ chối " +
       denied +
-      " nhóm. Kiểm tra Rules omr_training_v14; mã đã tồn tại nhưng nội dung khác cũng có thể bị từ chối.";
+      " nhóm. Kiểm tra phiên quản trị. Mã đã tồn tại nhưng nội dung khác cũng có thể bị từ chối.";
   if (local) message += " " + local + " nhóm có mã hoặc kích thước không hợp lệ.";
   if (stopped) message += " Đã tạm dừng vì lỗi kết nối, máy chủ hoặc lưu trên máy. Có thể gửi lại.";
   if (details) message += " Chi tiết: " + details;
@@ -241,7 +239,6 @@ export {
   learnClear,
   sendLearnQueue,
   alreadyInSnapshot,
-  LEARN_URL,
   learnMarkSent,
   explainLearnQueue,
   groupId,

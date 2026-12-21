@@ -84,6 +84,7 @@ function runWorker(
           rgba: pixels.buffer,
           fast,
           modeHint,
+          nI: profile(state.exam).nI,
           nII: profile(state.exam).nII,
           nIII: profile(state.exam).nIII,
         },

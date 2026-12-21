@@ -1,3 +1,4 @@
+import { authorized } from "../services/admin.js";
 import { describeQuality } from "../services/capture-quality.js";
 import { $, download, esc, fmt, id, setStatus } from "../utils/dom.js";
 import { state } from "../state/store.js";
@@ -5,7 +6,7 @@ import { validShort, validEntry } from "../utils/validation.js";
 import { calculate, correctionCells, uncertainCell } from "../services/grading.js";
 import { mountSheetViewer } from "./SheetViewer.js";
 import { drawSheetScores } from "../services/sheet-scores.js";
-import { profile } from "../data/exams.js";
+import { profile, scale } from "../data/exams.js";
 import {
   hasUnreviewedFlags,
   pending21,
@@ -18,6 +19,7 @@ import { appendRecord, hist, saveLocal } from "../utils/storage.js";
 export function createResultPanel(app) {
   let redrawZoom;
   function partIIHtml({ partII }) {
+    if (!partII.length) return "";
     return `<div class="ii-summary" aria-label="Điểm từng câu Phần II"><span class="ii-title">Phần II</span>${partII.map((v, i) => `<span><span>Câu ${i + 1}</span> <b>${fmt(v)}</b></span>`).join("")}</div>`;
   }
   function renderGrade(a, provisional = false) {
@@ -35,7 +37,7 @@ export function createResultPanel(app) {
     const grade = calculate(a, b.answers, state.exam);
     const { p, total, rows } = grade,
       student = $("student").value.trim(),
-      source = state.recognized ? "OMR V22.5" : "Nhập thủ công";
+      source = state.recognized ? "OMR V23.0" : "Nhập thủ công";
     paintCorrections(a, b.answers, grade, provisional);
     const status = provisional
       ? state.cloudFresh
@@ -54,18 +56,26 @@ export function createResultPanel(app) {
           <b class="${provisional || hasUnreviewedFlags() ? "warn" : "ok"}">${status}</b>
         </div>
         <div class="score-line">
-          <div class="score ${provisional ? "provisional" : ""}">${fmt(total)}<small> / 7</small></div>
+          <div class="score ${provisional ? "provisional" : ""}">${fmt(total)}<small> / ${scale(state.exam)}</small></div>
           ${p
             .slice(0, cfg.nIII ? 3 : 2)
-            .map((v, i) => `<div class="part">Phần ${["I", "II", "III"][i]}<b>${fmt(v)}</b></div>`)
+            .map((v, i) =>
+              i === 1 && !cfg.nII
+                ? ""
+                : `<div class="part">Phần ${["I", "II", "III"][i]}<b>${fmt(v)}</b></div>`,
+            )
             .join("")}
         </div>
         ${partIIHtml(grade)}
       </div>
-      <details id="scoreDetail"><summary>Điểm chi tiết từng câu</summary><div class="scroll">
+      ${
+        authorized()
+          ? `<details id="scoreDetail"><summary>Điểm chi tiết từng câu</summary><div class="scroll">
         <table><thead><tr><th>Câu</th><th>Bài làm</th><th>Đáp án</th><th>Điểm</th><th>Chi tiết</th></tr></thead>
         <tbody>${rows.map((row) => "<tr>" + row.map((x, i) => `<td>${i === 3 ? fmt(x) : esc(x || "—")}</td>`).join("") + "</tr>").join("")}</tbody></table>
-      </div></details>`;
+      </div></details>`
+          : ""
+      }`;
     if (!provisional && state.cloudFresh) {
       state.last = {
         time: new Date().toISOString(),
@@ -75,6 +85,7 @@ export function createResultPanel(app) {
         subject: cfg.subject,
         code: b.code,
         p,
+        scale: scale(state.exam),
         total,
         answers: a,
         source,
@@ -130,15 +141,16 @@ export function createResultPanel(app) {
     if (!k || !state.cloudFresh) return;
     let x = $("canvas").getContext("2d");
     let flags = pending21();
-    for (let c of correctionCells(a, k, state.recognized.cells || [], $("grade").value)) {
-      if (uncertainCell(c, flags)) continue;
+    if (authorized())
+      for (let c of correctionCells(a, k, state.recognized.cells || [], $("grade").value)) {
+        if (uncertainCell(c, flags)) continue;
 
-      x.beginPath();
-      x.strokeStyle = "#e00020";
-      x.lineWidth = 2.5;
-      x.arc(c.x, c.y, Math.max(7, c.r * 1.85), 0, Math.PI * 2);
-      x.stroke();
-    }
+        x.beginPath();
+        x.strokeStyle = "#e00020";
+        x.lineWidth = 2.5;
+        x.arc(c.x, c.y, Math.max(7, c.r * 1.85), 0, Math.PI * 2);
+        x.stroke();
+      }
     drawSheetScores(x, state.recognized.scoreAnchors, grade);
     $("savePhoto").disabled = provisional;
     redrawZoom?.();
@@ -147,6 +159,7 @@ export function createResultPanel(app) {
     if ($("review21").open) $("review21").close();
     $("learnReview").disabled = true;
     state.recognized = null;
+    document.body.classList.remove("scanned");
     state.reviewPending = false;
     state.teacherReviewed = false;
     state.last = null;
@@ -183,6 +196,7 @@ export function createResultPanel(app) {
   }
   function applyResult(d, frame, { live = false, committed = true } = {}) {
     state.recognized = d;
+    document.body.classList.add("scanned");
     state.teacherReviewed = false;
     $("learnReview").disabled = !d.cells?.some((c) => c.sample);
     state.reviewPending = !committed;
@@ -204,6 +218,7 @@ export function createResultPanel(app) {
     redrawZoom = mountSheetViewer();
     history();
     $("record").onclick = () => {
+      if (!authorized()) return;
       if (!state.last || !state.cloudFresh)
         return alert("Cần đồng bộ đáp án và cập nhật điểm trước khi lưu.");
       if (state.records.some((x) => x.time === state.last.time))
@@ -218,6 +233,7 @@ export function createResultPanel(app) {
       }
     };
     $("csv").onclick = () => {
+      if (!authorized()) return;
       let cell = (x) =>
         '"' +
         String(x ?? "")
@@ -234,7 +250,8 @@ export function createResultPanel(app) {
           "Phần I",
           "Phần II",
           "Phần III",
-          "Tổng /7",
+          "Tổng điểm",
+          "Thang điểm",
           "Trạng thái",
           "Cảnh báo còn lại",
         ],
@@ -248,6 +265,7 @@ export function createResultPanel(app) {
             i === 2 && !profile(r.exam || r.grade).nIII ? "" : fmt(v),
           ),
           fmt(r.total),
+          r.scale || "7",
           r.review === "partial"
             ? "Đã soát một phần"
             : r.review === "manual"
@@ -272,6 +290,7 @@ export function createResultPanel(app) {
       window.print();
     };
     $("mark").onclick = () => {
+      if (!authorized() && !state.recognized) return;
       if (!state.bank[id()]) return alert("Hãy chọn mã đề đã lưu đáp án.");
       let a = read("a");
       if (a.iii.some((x) => x && !validShort(x)))

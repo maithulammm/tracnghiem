@@ -4,10 +4,10 @@ const saved = safeJSON(hist, []);
 const state = {
   exam: "6",
   bank: {},
-  cloud: {},
+  synced: null,
   cloudFresh: false,
   syncBusy: false,
-  freshness: { thcs: false, thpt: false },
+
   records: Array.isArray(saved) ? saved : [],
   last: null,
   recognized: null,

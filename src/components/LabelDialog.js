@@ -1,3 +1,4 @@
+import { authorized } from "../services/admin.js";
 import { cellsFor21 } from "../services/review.js";
 import { $, setStatus } from "../utils/dom.js";
 import { state } from "../state/store.js";
@@ -161,6 +162,7 @@ export function createLabelDialog(app) {
     }
   }
   function openLabelReview(all = false, fallback = false) {
+    if (!authorized()) return;
     if (!state.recognized || !state.latestFrame || !state.recognized.cells?.some((c) => c.sample))
       return alert("Cần quét phiếu có định vị thành công trước.");
     if ($("labelDialog").open || labelBusy) return;
@@ -208,7 +210,7 @@ export function createLabelDialog(app) {
       else labelSession = null;
     });
     $("labelSave").onclick = async () => {
-      if (!labelSession || labelBusy) return;
+      if (!authorized() || !labelSession || labelBusy) return;
       let groups = labelSession.groups.filter((g) => g.verified);
       if (!groups.length)
         return setStatus($("labelStatus"), "Chọn ít nhất một nhóm đã đối chiếu.", "warn");
@@ -222,7 +224,7 @@ export function createLabelDialog(app) {
           let id = await groupId(g),
             payload = {
               schema: LEARN_SCHEMA,
-              sourceModel: "V22.5-Verified-Learning",
+              sourceModel: "V23.0-Verified-Learning",
               sheet: labelSession.sheet,
               section: g.section,
               reason: g.flagged ? "warning" : g.changed ? "correction" : "verified-normal",

@@ -6,7 +6,7 @@ import {
   shortOptions,
 } from "../utils/validation.js";
 import { $ } from "../utils/dom.js";
-import { blank, profile } from "../data/exams.js";
+import { emptyAnswers, profile } from "../data/exams.js";
 
 function normalizeDecimalField(el) {
   const next = normalizeShort(el.value);
@@ -64,17 +64,15 @@ function renderShortBank(v, cfg) {
     $("addShort" + j).onclick = () => addShortRow(j, "", true);
   }
 }
-function form(root, p, v) {
-  let g = p === "k" ? $("bankGrade").value : $("grade").value,
-    cfg = profile(g);
-  v = v || blank(g);
+function form(root, p, v, cfg = profile($("grade").value)) {
+  v = v || emptyAnswers(cfg);
   let h = '<h3>PHẦN I</h3><div class="grid">';
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < Math.ceil(cfg.nI / 6); k++) {
     h +=
       '<div class="card"><table><tr><th>Câu</th>' +
       [..."ABCD"].map((x) => `<th>${x}</th>`).join("") +
       "</tr>";
-    for (let j = k * 6; j < Math.min(12, k * 6 + 6); j++)
+    for (let j = k * 6; j < Math.min(cfg.nI, k * 6 + 6); j++)
       h +=
         `<tr><th>${j + 1}</th>` +
         [..."ABCD"]
@@ -86,7 +84,8 @@ function form(root, p, v) {
         "</tr>";
     h += "</table></div>";
   }
-  h += '</div><h3>PHẦN II</h3><div class="grid">';
+  h += "</div>";
+  if (cfg.nII) h += '<h3>PHẦN II</h3><div class="grid">';
   for (let q = 0; q < cfg.nII; q++) {
     h += `<div class="card"><b>Câu ${q + 1}</b><table><tr><th>Ý</th><th>Đúng</th><th>Sai</th></tr>`;
     for (let a = 0; a < 4; a++) {
@@ -103,7 +102,7 @@ function form(root, p, v) {
     }
     h += "</table></div>";
   }
-  h += "</div>";
+  if (cfg.nII) h += "</div>";
   if (cfg.nIII) {
     h += "<h3>PHẦN III</h3>";
     if (p === "k") {
@@ -141,11 +140,10 @@ function form(root, p, v) {
       });
     });
 }
-function read(p) {
-  let cfg = profile(p === "k" ? $("bankGrade").value : $("grade").value);
+function read(p, cfg = profile($("grade").value)) {
   return {
     i: Array.from(
-      { length: 12 },
+      { length: cfg.nI },
       (_, j) => document.querySelector(`input[name=${p}i${j}]:checked`)?.value || "",
     ),
     ii: Array.from(
