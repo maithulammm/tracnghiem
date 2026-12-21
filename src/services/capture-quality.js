@@ -13,10 +13,10 @@ function samePosition(a, b) {
 }
 
 export function aligned(q) {
-  return !!q && q.inliers >= (q.exercise ? 9 : 34);
+  return !!q && q.inliers >= (q.tn ? 21 : q.exercise ? 9 : 34);
 }
 function weakAlignment(q) {
-  return q.inliers < (q.exercise ? 10 : 38) || q.rms > 3.5 || q.mean < 0.65;
+  return q.inliers < (q.tn ? 25 : q.exercise ? 10 : 38) || q.rms > 3.5 || q.mean < 0.65;
 }
 
 function dim(d) {

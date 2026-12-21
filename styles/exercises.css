@@ -1,3 +1,14 @@
+#tnStart {
+  color: var(--blue);
+  font-size: 14px;
+  margin-top: 8px;
+}
+#tnOptions {
+  margin-top: 12px;
+}
+#tnStart + #exerciseTabs {
+  margin-top: 5px;
+}
 #createExercise,
 #printExercise {
   color: var(--blue);

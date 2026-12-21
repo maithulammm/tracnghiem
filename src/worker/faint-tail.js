@@ -1,8 +1,9 @@
+import { iiiGrid, gridII } from "../data/exams.js";
 // A stray stroke in its own column has no rival in the usual digit classifier.
 // Compare it with the writer's clear digits on this sheet, after registration.
 // Never discard a digit or grade the shorter reading without a teacher's choice.
 export function checkFaintTails(d) {
-  const digits = d.selected.filter((c) => c.grid >= 5 && c.grid <= 8 && c.row >= 0);
+  const digits = d.selected.filter((c) => c.grid >= 5 && !gridII(c.grid) && c.row >= 0);
   const strength = (c) => c.v / Math.max(1, c.f[4]);
   const reference = digits
     .filter((c) => !c.uncertain)
@@ -22,8 +23,8 @@ export function checkFaintTails(d) {
     if (before.some((c) => !c.value)) continue;
     const prefix = before.map((c) => c.value).join("");
     if (!/^-?\d+(,\d+)?$/.test(prefix)) continue;
-    if (d.selected.some((c) => c.grid === q + 5 && c.col < last && c.uncertain)) continue;
-    const marks = digits.filter((c) => c.grid === q + 5);
+    if (d.selected.some((c) => c.grid === iiiGrid(q) && c.col < last && c.uncertain)) continue;
+    const marks = digits.filter((c) => c.grid === iiiGrid(q));
     const tail = marks.find((c) => c.col === last);
     if (!tail || tail.f[4] < 100 || tail.f[3] >= 0.75 || strength(tail) >= typical * 0.55) continue;
     // Keep lightly written numbers intact. Earlier digits must be strong both

@@ -41,9 +41,14 @@ function rules() {
 }
 function preview() {
   const type = $("exType").value;
+  const tn = type === "tn";
+  $("tnOptions").hidden = !tn;
+  $("exII").max = tn ? 8 : 4;
+  $("exIII").max = tn ? 6 : 4;
   $("exI").max = maxChoice(type);
-  $("exHint").textContent =
-    type === "print"
+  $("exHint").textContent = tn
+    ? "Tối đa 40 / 8 / 6 câu. Chọn đúng mã đề trước khi chấm. Chụp toàn trang TNMaker 2025."
+    : type === "print"
       ? "In hoặc lưu PDF sau khi tạo. Tối đa 40 câu phần I, 4 câu phần II và 4 câu phần III."
       : "Dùng giấy của trường. Chấm tối đa 12 câu đầu phần I, 4 câu đầu phần II và 4 câu đầu phần III.";
   $("exChoice").disabled = !$("exI").valueAsNumber;
@@ -106,16 +111,22 @@ export function createExercises(app) {
         " · Lớp " +
         item.grade +
         " · " +
-        (item.type === "print" ? "A4 tự in" : "OMR của trường");
+        (item.type === "tn"
+          ? "TNMaker 2025"
+          : item.type === "print"
+            ? "A4 tự in"
+            : "OMR của trường");
       $("printExercise").hidden = item.type !== "print";
       $("liveExercise").textContent = item.name + " · " + item.grade + " · Mã " + item.code;
       if (keep) setStatus($("guide"), "Đã cập nhật điểm trên phiếu hiện tại.", "ok");
       else
         setStatus(
           $("guide"),
-          item.type === "print"
-            ? "Chụp đủ 4 góc đen và dải mã của phiếu A4."
-            : "Quét phiếu OMR của trường như thường lệ.",
+          item.type === "tn"
+            ? "Chụp dọc toàn trang TNMaker 2025, đủ 4 góc đen."
+            : item.type === "print"
+              ? "Chụp đủ 4 góc đen và dải mã của phiếu A4."
+              : "Quét phiếu OMR của trường như thường lệ.",
         );
     } else {
       app.keys.refreshCloud();
@@ -131,7 +142,8 @@ export function createExercises(app) {
     dialog.scrollTop = 0;
     error("");
   }
-  function start(item, copy = false) {
+  function start(item, copy = false, tn = false) {
+    $("tnPreset").value = "";
     const current = profile(state.exam);
     dirty = false;
     $("exportExercise").hidden = !item || copy;
@@ -152,6 +164,20 @@ export function createExercises(app) {
           shortPoints: 100,
           levels: [0, 10, 25, 50, 100],
         };
+    if (tn) {
+      Object.assign(draft, {
+        type: "tn",
+        grade: "12",
+        subject: current.grade === "12" ? current.subject : "",
+        code: "001",
+        nI: 12,
+        nII: 4,
+        nIII: 6,
+        choicePoints: 25,
+        shortPoints: 50,
+      });
+      $("tnPreset").value = "12";
+    }
     if (copy) {
       draft.id = uuid();
       draft.name = draft.name.slice(0, 44) + " (bản sao)";
@@ -286,7 +312,20 @@ export function createExercises(app) {
         error("Tệp phiếu không hợp lệ. Hãy dùng tệp JSON đã xuất từ Phiếu của tôi.");
       }
     };
-    $("createExercise").onclick = () => start(null);
+    $("tnStart").onclick = () => start(null, false, true);
+    $("createExercise").onclick = () =>
+      start(null, false, profile(state.exam).grade === "12" && !state.exercise);
+    $("tnPreset").onchange = () => {
+      const n = Number($("tnPreset").value);
+      if (!n) return;
+      $("exI").value = n;
+      $("exII").value = n === 40 ? 0 : 4;
+      $("exIII").value = n < 24 ? 6 : 0;
+      $("exChoice").value = "0,25";
+      $("exShort").value = n === 12 ? "0,50" : "0,25";
+      [10, 25, 50, 100].forEach((v, i) => ($("exLevel" + (i + 1)).value = fmt(v / 100)));
+      preview();
+    };
     $("ownMode").onclick = () => {
       if (!state.exercise && rows.length)
         activate(rows.find((r) => r.id === $("ownPick").value) || rows[0]);
@@ -308,7 +347,10 @@ export function createExercises(app) {
         setStatus($("guide"), "Không xóa được phiếu trên thiết bị.", "warn");
       }
     };
-    $("exerciseSetup").oninput = preview;
+    $("exerciseSetup").oninput = (e) => {
+      if (/^ex(I+|Choice|Short|Level\d|Type)$/.test(e.target.id)) $("tnPreset").value = "";
+      preview();
+    };
     dialog.oninput = () => {
       dirty = true;
       error("");

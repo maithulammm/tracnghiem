@@ -1,3 +1,4 @@
+import { iiiQuestion } from "../data/exams.js";
 import { gridII, iiQuestion } from "../data/exams.js";
 import { normalizeShort } from "../utils/validation.js";
 import { sampleChar } from "./grading.js";
@@ -54,7 +55,7 @@ function getGroups(d, a, frame) {
             : c.row + 10
           : sec === "II"
             ? iiQuestion(c.grid)
-            : c.grid - 5,
+            : iiiQuestion(c.grid),
       sub = sec === "II" ? c.row : sec === "III" ? c.col : -1;
     let key = [sec, q, sub].join(":"),
       label =

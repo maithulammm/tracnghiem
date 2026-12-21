@@ -94,11 +94,19 @@ export function createBankDialog(app) {
     for (const f of ["nI", "nII", "nIII"]) $(f).value = c[f];
     for (const f of ["choicePoints", "shortPoints"]) $(f).value = fmt(c[f] / 100);
     for (let i = 1; i <= 4; i++) $("level" + i).value = fmt(c.levels[i] / 100);
+    const tn = c.grade === "12";
+    $("nI").max = tn ? 40 : 12;
+    $("nII").max = tn ? 8 : 4;
+    $("nIII").max = tn ? 6 : 4;
     const locked = !!Object.keys(c.codes).length;
     for (const f of ["nI", "nII", "nIII"]) $(f).disabled = locked;
-    $("pointNote").textContent = locked
-      ? "Muốn đổi số câu, hãy sao lưu và gỡ các mã đề hiện có. Điểm mới áp dụng cho mọi mã của môn và khối này."
-      : "Mẫu hiện tại hỗ trợ 1–12 câu phần I, 0–4 câu phần II và 0–4 câu phần III.";
+    $("pointNote").textContent =
+      (tn ? "Lớp 12 · TNMaker 2025 (tối đa 40 / 8 / 6). " : "") +
+      (locked
+        ? "Muốn đổi số câu, hãy sao lưu và gỡ các mã đề hiện có. Điểm mới áp dụng cho mọi mã của môn và khối này."
+        : tn
+          ? ""
+          : "Mẫu hiện tại hỗ trợ 1–12 câu phần I, 0–4 câu phần II và 0–4 câu phần III.");
     preview();
     loadBank();
     showPane(currentPane);
@@ -316,6 +324,9 @@ export function createBankDialog(app) {
         const key = uid("c");
         next.courses[key] = {
           ...next.courses[grade()],
+          ...($("newGrade").value !== "12" && next.courses[grade()].grade === "12"
+            ? { nI: 12, nII: 3, nIII: 4, shortPoints: 25 }
+            : {}),
           codes: {},
           subjectId,
           grade: $("newGrade").value,

@@ -1,7 +1,7 @@
 import { cleanEntry } from "./catalog.js";
 import { validShort } from "../utils/validation.js";
 export const storageKey = "omr-exercises-v1";
-export const maxChoice = (type) => (type === "print" ? 40 : 12);
+export const maxChoice = (type) => (type === "school" ? 12 : 40);
 export function maximum(c) {
   return (c.nI * c.choicePoints + c.nII * c.levels[4] + c.nIII * c.shortPoints) / 100;
 }
@@ -18,7 +18,7 @@ function label(s, size, name) {
 export function exercise(raw, requireKey = true) {
   const { id, type, nI, nII, nIII, levels, choicePoints, shortPoints } = raw;
   check(
-    typeof id === "string" && /^[a-f0-9]{32}$/.test(id) && ["print", "school"].includes(type),
+    typeof id === "string" && /^[a-f0-9]{32}$/.test(id) && ["print", "school", "tn"].includes(type),
     "Phiếu không hợp lệ.",
   );
   const name = label(raw.name, 56, "tên bài tập"),
@@ -27,7 +27,10 @@ export function exercise(raw, requireKey = true) {
     code = label(raw.code, 12, "mã đề");
   const range = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
   check(
-    range(nI, 0, maxChoice(type)) && range(nII, 0, 4) && range(nIII, 0, 4) && nI + nII + nIII > 0,
+    range(nI, 0, maxChoice(type)) &&
+      range(nII, 0, type === "tn" ? 8 : 4) &&
+      range(nIII, 0, type === "tn" ? 6 : 4) &&
+      nI + nII + nIII > 0,
     "Chọn ít nhất một câu trong giới hạn của mẫu.",
   );
   check(

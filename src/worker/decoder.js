@@ -1,3 +1,5 @@
+import { registerTN, tnLayout, tnCorners } from "./tnmaker.js";
+import { iiiQuestion } from "../data/exams.js";
 import { registerExercise } from "./exercise-reader.js";
 import { exerciseLayout, corners } from "../data/exercise-layout.js";
 import { activeGrid, gridII, iiQuestion } from "../data/exams.js";
@@ -75,7 +77,8 @@ function decode(g, w, h, R, { local = null, layout = null, nI = 12, nII = 3, nII
     }
     return n && m ? ring / m - inner / n : 0;
   }
-  for (let [j, z] of grids.entries()) {
+  const zones = layout?.tn ? [...grids, grids[5], grids[5], ...Array(4).fill(grids[2])] : grids;
+  for (let [j, z] of zones.entries()) {
     if (!activeGrid(j, nII, nIII, nI)) continue;
     const isII = gridII(j),
       qII = iiQuestion(j);
@@ -86,9 +89,10 @@ function decode(g, w, h, R, { local = null, layout = null, nI = 12, nII = 3, nII
       );
     if (layout) {
       const [x, y] = layout.point(j, 0, 0);
+      const radius = layout.tn ? 4.55 : 6;
       const [cx, cy] = R.f(x, y),
-        [xx, xy] = R.f(x + 6, y),
-        [yx, yy] = R.f(x, y + 6);
+        [xx, xy] = R.f(x + radius, y),
+        [yx, yy] = R.f(x, y + radius);
       r = Math.max(2, Math.min(6.5, Math.hypot(xx - cx, xy - cy), Math.hypot(yx - cx, yy - cy)));
     }
     const kernel = radialKernel(r),
@@ -97,7 +101,7 @@ function decode(g, w, h, R, { local = null, layout = null, nI = 12, nII = 3, nII
     const project = (x, y) => (local ? local.f(x, y, sec) : R.f(x, y));
     let cache = new Map();
     const shift = Math.min(4, Math.max(2, Math.round(r))),
-      steps = [...new Set([-shift, -2, 0, 2, shift])];
+      steps = layout?.tn ? [0] : [...new Set([-shift, -2, 0, 2, shift])];
     const shifts = steps.flatMap((dy) =>
       steps.map((dx) => [dx, dy, 0.9 * Math.hypot(dx, dy), dy * w + dx]),
     );
@@ -223,7 +227,7 @@ function decode(g, w, h, R, { local = null, layout = null, nI = 12, nII = 3, nII
           chars += ",";
         }
         const prev = selected.length,
-          i = pick(vals, `III – câu ${j - 4}, ô ${c + 1}`);
+          i = pick(vals, `III – câu ${iiiQuestion(j) + 1}, ô ${c + 1}`);
         const options = [
           ...new Set(
             selected
@@ -235,7 +239,7 @@ function decode(g, w, h, R, { local = null, layout = null, nI = 12, nII = 3, nII
         cols.push({ value: i < 0 ? "" : chars[i], options });
       }
       columns22.push(cols);
-      a.iii.push(readNumber(cols, j - 5, flags));
+      a.iii.push(readNumber(cols, iiiQuestion(j), flags));
     }
   }
   return { a, columns22, flags: [...new Set(flags)], selected, debug, cells, decisions, stats };
@@ -255,10 +259,11 @@ function recognizeGray(
 ) {
   if (g.length !== 768 * 1024) throw Error("Kích thước ảnh xử lý không hợp lệ");
   let best = null;
-  const layout = paper ? exerciseLayout({ nI, nII, nIII }) : null;
+  const layout =
+    paper === "tn" ? tnLayout({ nI, nII, nIII }) : paper ? exerciseLayout({ nI, nII, nIII }) : null;
   if (layout) {
     progress("Kiểm tra mã phiếu và các mốc định vị…");
-    const r = registerExercise(g, paper);
+    const r = layout.tn ? registerTN(g) : registerExercise(g, paper);
     best = { r, q: r.quality };
   } else if (fast && trackingMap) {
     progress("Bám khung phiếu…");
@@ -443,7 +448,9 @@ function recognizeGray(
       : scoreAnchors(local.f, nII, nIII).filter((a) => nI || a.section !== 0),
     trackPoints: best.r.good.map((a) => ({ x: a.x, y: a.y, section: a.section, s: a.s })),
     outline: (layout
-      ? corners
+      ? layout.tn
+        ? tnCorners
+        : corners
       : [
           [56, 320],
           [680, 320],

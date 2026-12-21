@@ -1,3 +1,4 @@
+import { iiiGrid, iiiQuestion } from "../data/exams.js";
 import { gridII, iiGrid, iiQuestion, profile } from "../data/exams.js";
 import { state } from "../state/store.js";
 import { normalizeShort, validShort } from "../utils/validation.js";
@@ -47,7 +48,7 @@ function reviewGroups21(list) {
 function cellsFor21(d, item) {
   return (d.cells || []).filter((c) =>
     item.sec === "III"
-      ? c.grid === 5 + item.q
+      ? c.grid === iiiGrid(item.q)
       : item.sec === "II"
         ? c.grid === iiGrid(item.q) && c.row === item.sub
         : c.grid === (item.q < 10 ? 0 : 1) && c.row === (item.q < 10 ? item.q : item.q - 10),
@@ -67,7 +68,7 @@ function reviewCells21(d, answers, confirmed = false) {
   function address(c) {
     if (c.grid < 2) return ["i", c.grid * 10 + c.row];
     if (gridII(c.grid)) return ["ii", iiQuestion(c.grid) * 4 + c.row];
-    return ["iii", c.grid - 5];
+    return ["iii", iiiQuestion(c.grid)];
   }
   for (const c of d.cells || []) {
     const [field, index] = address(c),

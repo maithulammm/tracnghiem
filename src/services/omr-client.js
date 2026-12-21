@@ -85,7 +85,13 @@ function runWorker(
           rgba: pixels.buffer,
           fast,
           modeHint,
-          paper: state.exercise?.type === "print" ? paperId(state.exercise) : null,
+          paper: (
+            state.exercise ? state.exercise.type === "tn" : profile(state.exam).grade === "12"
+          )
+            ? "tn"
+            : state.exercise?.type === "print"
+              ? paperId(state.exercise)
+              : null,
           nI: profile(state.exam).nI,
           nII: profile(state.exam).nII,
           nIII: profile(state.exam).nIII,

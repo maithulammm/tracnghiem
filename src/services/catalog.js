@@ -74,7 +74,9 @@ export function catalog(raw) {
     check(!seen.has(pair), "Môn đã có khối này.");
     seen.add(pair);
     check(
-      integer(nI, 1, 12) && integer(nII, 0, 4) && integer(nIII, 0, 4),
+      integer(nI, 1, grade === "12" ? 40 : 12) &&
+        integer(nII, 0, grade === "12" ? 8 : 4) &&
+        integer(nIII, 0, grade === "12" ? 6 : 4),
       "Số câu vượt mẫu phiếu hiện có.",
     );
     check(

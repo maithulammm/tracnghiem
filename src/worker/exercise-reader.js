@@ -2,7 +2,7 @@ import { corners, guides, bitX } from "../data/exercise-layout.js";
 import { fitMap } from "./geometry.js";
 const w = 768,
   h = 1024;
-function squareCandidates(g) {
+export function squareCandidates(g) {
   // Estimate paper white from the brighter half of the frame.
   const hist = new Uint32Array(256);
   for (let i = 0; i < g.length; i += 13) hist[g[i]]++;

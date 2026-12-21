@@ -58,9 +58,9 @@ export const emptyAnswers = (cfg) => ({
   ii: Array(cfg.nII * 4).fill(""),
   iii: Array(cfg.nIII).fill(""),
 });
-const gridII = (j) => (j >= 2 && j <= 4) || j === 9;
-const iiQuestion = (j) => (j === 9 ? 3 : j - 2);
-const iiGrid = (q) => (q === 3 ? 9 : 2 + q);
+const gridII = (j) => (j >= 2 && j <= 4) || j === 9 || j >= 12;
+const iiQuestion = (j) => (j === 9 ? 3 : j >= 12 ? j - 8 : j - 2);
+const iiGrid = (q) => (q === 3 ? 9 : q >= 4 ? q + 8 : 2 + q);
 const grades = Object.keys(EXAMS),
   slots = ["0", "1", "2"];
 export {
@@ -76,6 +76,8 @@ export {
   grades,
   partMax,
 };
+export const iiiGrid = (q) => (q < 4 ? q + 5 : q + 6);
+export const iiiQuestion = (j) => (j < 9 ? j - 5 : j - 6);
 export function activeGrid(j, nII, nIII, nI = 12) {
-  return j < 2 ? j * 10 < nI : gridII(j) ? iiQuestion(j) < nII : j - 5 < nIII;
+  return j < 2 ? j * 10 < nI : gridII(j) ? iiQuestion(j) < nII : iiiQuestion(j) < nIII;
 }

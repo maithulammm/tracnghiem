@@ -1,3 +1,4 @@
+import { iiiGrid, iiiQuestion } from "../data/exams.js";
 import { gridII, iiGrid, iiQuestion, profile } from "../data/exams.js";
 import { normalizeShort, shortCorrect, shortKeyLabel, shortOptions } from "../utils/validation.js";
 
@@ -64,7 +65,7 @@ function correctionCells(a, k, cells, grade = "6") {
           [...v].every((ch, col) =>
             cells.some(
               (c) =>
-                c.grid === 5 + j &&
+                c.grid === iiiGrid(j) &&
                 c.col === col &&
                 c.row ===
                   (ch === "-" ? -2 : ch === "," ? -1 : /^[0-9]$/.test(ch) ? Number(ch) : NaN),
@@ -76,7 +77,7 @@ function correctionCells(a, k, cells, grade = "6") {
         .map((ch, col) => ({ ch, col }))
         .filter(({ ch, col }) => normalizeShort(a.iii[j])?.[col] !== ch);
       for (let { ch, col } of diff.length ? diff : [...str].map((ch, col) => ({ ch, col })))
-        add(5 + j, ch === "-" ? -2 : ch === "," ? -1 : Number(ch), col);
+        add(iiiGrid(j), ch === "-" ? -2 : ch === "," ? -1 : Number(ch), col);
     }
   return out;
 }
@@ -86,7 +87,7 @@ function uncertainCell(c, flags) {
       ? "I – câu " + (c.row + (c.grid === 0 ? 1 : 11))
       : gridII(c.grid)
         ? "II – câu " + (iiQuestion(c.grid) + 1) + ", ý " + "abcd"[c.row]
-        : "III – câu " + (c.grid - 4);
+        : "III – câu " + (iiiQuestion(c.grid) + 1);
   return flags.some(
     (f) =>
       f === label ||
