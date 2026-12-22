@@ -1,6 +1,7 @@
 import { gridII } from "../data/exams.js";
 import { reviewWeights } from "../data/review-weights.js";
 import { classifyReview, reviewScores } from "./review-model.js";
+import { microCnnScores } from "./micro-cnn.js";
 import {
   inkShape211,
   markProbability,
@@ -30,14 +31,16 @@ export function readGroup(cells, label, context) {
     .filter((c) => c.norm >= 0.2 && c.v >= 12 && c.v >= lead.v * 0.32);
   let risk = null;
   function hintForReview(chosen, others) {
-    if (risk !== "multiple" && (risk || sec !== 2)) return undefined;
+    if (risk !== "multiple" && !(sec === 2 && (!risk || risk === "faint"))) return undefined;
     const shapes = cells.map(detail);
+    const cnn = microCnnScores(cells.map(patchOf));
     const candidate = classifyReview(
       shapes,
       reviewScores(shapes, reviewWeights),
       scores21(shapes),
       risk,
       sec === 2,
+      cnn,
     );
     if (candidate === null) return undefined;
     if (candidate === -1) return "";
@@ -181,10 +184,15 @@ export function readGroup(cells, label, context) {
   }
   // Check strong secondary strokes displaced from the assumed center.
   // Never choose the darker option if substantial ink is present in both.
-  let shapes;
+  let shapes, patches;
+  function patchOf(c) {
+    patches ??= new Map();
+    if (!patches.has(c.f)) patches.set(c.f, readPatch(c));
+    return patches.get(c.f);
+  }
   function detail(c) {
     shapes ??= new Map();
-    if (!shapes.has(c.f)) shapes.set(c.f, inkShape211(readPatch(c), c.f, c.nf));
+    if (!shapes.has(c.f)) shapes.set(c.f, inkShape211(patchOf(c), c.f, c.nf));
     return shapes.get(c.f);
   }
   const symbolOf = (c) =>

@@ -13,7 +13,7 @@
     />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f6f7fb" />
-    <title>GradEz · OMR V23.4.1</title>
+    <title>GradEz · OMR V23.5.0</title>
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/layout.css" />
     <link rel="stylesheet" href="./styles/camera.css" />
@@ -695,7 +695,7 @@
         </div>
       </dialog>
       <footer>
-        <span class="version">OMR V23.4.1</span> · © Bản quyền thuộc về
+        <span class="version">OMR V23.5.0</span> · © Bản quyền thuộc về
         maithulamm.
       </footer>
     </main>
@@ -803,7 +803,7 @@
         Mẫu mới được dùng cho lần huấn luyện sau.
       </p>
       <div class="training-snapshot">
-        <b>Gợi ý soát ô cam · V22.5</b>
+        <b>Gợi ý soát ô cam · Micro-CNN 24×24 · V23.5</b>
         <div class="learn-kpis">
           <div><b>4.939</b>Ô đã học</div>
           <div><b>128</b>Lượt phiếu</div>
@@ -812,14 +812,16 @@
         <details>
           <summary>Dữ liệu và kết quả kiểm tra</summary>
           <p class="small">
-            Mô hình học từ 569 nhóm có nhãn. Một nhóm cũ chưa rõ được loại khỏi
-            huấn luyện. Khi có hai nét tô, ứng dụng có thể gợi ý ô có nét rõ hơn
-            để thầy cô đối chiếu với ảnh.
+            Mạng Micro-CNN 24×24 (1.585 tham số, lượng tử hóa Int8 ~1,5 KB) chạy
+            thuần JS song song với mô hình tuyến tính, huấn luyện trên 569 nhóm
+            từ 128 lượt phiếu và chỉ hỗ trợ gợi ý ở màn hình soát ô cam (không
+            tự chuyển ô cam thành xanh).
           </p>
           <p class="small">
-            Trong 40 nhóm giữ riêng từ 6 lượt phiếu, mô hình đưa ra 4 gợi ý mới
-            và cả 4 khớp nhãn. Phép thử dùng ảnh từng ô nên chưa đo được độ
-            chính xác khi quét toàn bộ phiếu.
+            Trên tập giữ riêng 78 nhóm từ 11 lượt phiếu mới hoàn toàn độc lập,
+            Micro-CNN đạt ROC-AUC 0,9991 (F1 0,9796); chạy song song cho 15/15
+            gợi ý ô cam khớp nhãn (tăng từ 13/13), 0 gợi ý sai và 0 gợi ý trên
+            nhóm tô hai ô.
           </p>
           <p class="small muted">
             Chọn Soát ô cam để kiểm tra. Nếu chữ số cuối mờ hơn hẳn các số khác,
