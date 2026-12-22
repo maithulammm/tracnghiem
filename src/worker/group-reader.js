@@ -61,6 +61,25 @@ export function readGroup(cells, label, context) {
           "), cần đối chiếu";
       }
     }
+    // Faint numeric marks can be erasures. On bright paper with little ink
+    // outside the centre, or if the core is shifted and patchy, ask for review.
+    if (
+      sec === 2 &&
+      (state === "mark" || state === "suggest") &&
+      chosen.v < 48 &&
+      chosen.f[3] < 0.6
+    ) {
+      const shape = detail(chosen);
+      const shallow = chosen.f[4] >= 175 && shape[23] < 0.1 && shape[15] < 15;
+      const displaced =
+        chosen.v >= 30 && chosen.f[1] < 0 && shape[18] > 4 && shape[15] < 25 && shape[23] >= 0.25;
+      if (shallow || displaced) {
+        state = "uncertain";
+        risk = "faint";
+        rescued = false;
+        reason = "nét nhạt hoặc lệch tâm ở ô " + symbolOf(chosen) + ", cần đối chiếu";
+      }
+    }
     const suggested = state === "suggest";
     if (suggested) state = "uncertain";
     decisions.push({

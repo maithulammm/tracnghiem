@@ -1,3 +1,4 @@
+import { canCompact } from "../data/tn-layout.js";
 import { cleanEntry } from "./catalog.js";
 import { validShort } from "../utils/validation.js";
 export const storageKey = "omr-exercises-v1";
@@ -59,6 +60,7 @@ export function exercise(raw, requireKey = true) {
     choicePoints,
     shortPoints,
   };
+  if (raw.compact === true && canCompact(item)) item.compact = true;
   if (requireKey) {
     const a = raw.answers;
     for (const [k, n, opts] of [

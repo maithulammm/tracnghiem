@@ -13,7 +13,7 @@
     />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f6f7fb" />
-    <title>GradEz · OMR V23.3.0</title>
+    <title>GradEz · OMR V23.4.0</title>
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/layout.css" />
     <link rel="stylesheet" href="./styles/camera.css" />
@@ -157,7 +157,8 @@
             ></label>
             <p id="ownMeta" class="small muted"></p>
             <div class="own-actions">
-              <button id="printExercise">In / PDF</button>
+              <button id="downloadExercise">Tải PDF trống</button
+              ><button id="printExercise">In</button>
               <button id="editExercise">Sửa</button>
               <button id="copyExercise">Nhân bản</button>
               <button id="deleteExercise">Xóa</button>
@@ -694,7 +695,7 @@
         </div>
       </dialog>
       <footer>
-        <span class="version">OMR V23.3.0</span> · © Bản quyền thuộc về
+        <span class="version">OMR V23.4.0</span> · © Bản quyền thuộc về
         maithulamm.
       </footer>
     </main>
@@ -869,7 +870,7 @@
             id="exFile"
             hidden
             accept=".json,application/json"
-          /><button id="exportExercise" hidden>Xuất tệp phiếu</button
+          /><button id="exportExercise" hidden>Xuất JSON kèm đáp án</button
           ><span class="small muted"
             >Tệp chuyển sang máy khác có chứa đáp án.</span
           >
@@ -950,6 +951,21 @@
               >Điểm mỗi câu<input id="exShort" inputmode="decimal"
             /></label>
           </div>
+        </div>
+        <div class="ex-blank">
+          <label id="tnPaperOptions" hidden
+            >Bố cục PDF TN THPT<select id="tnPaper">
+              <option value="full">Đầy đủ · 40 / 8 / 6</option>
+              <option value="compact">Rút gọn · Có ô ghi điểm bên phải</option>
+            </select></label
+          >
+          <div>
+            <strong>Phiếu trống cho học sinh</strong>
+            <p class="small muted" id="blankHelp">
+              PDF A4 một trang, không có đáp án. In ở tỉ lệ 100%.
+            </p>
+          </div>
+          <button id="blankPdf">Tải PDF trống</button>
         </div>
         <p class="small muted">
           Phiếu và đáp án chỉ lưu trong trình duyệt này. Ai dùng cùng hồ sơ

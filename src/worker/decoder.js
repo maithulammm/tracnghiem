@@ -1,3 +1,4 @@
+import { schoolTag, schoolLayout } from "../data/school-layout.js";
 import { registerTN } from "./tnmaker.js";
 import { iiiQuestion } from "../data/exams.js";
 import { registerExercise } from "./exercise-reader.js";
@@ -89,7 +90,7 @@ function decode(g, w, h, R, { local = null, layout = null, nI = 12, nII = 3, nII
       );
     if (layout) {
       const [x, y] = layout.point(j, 0, 0);
-      const radius = layout.tn ? layout.radius : 6;
+      const radius = layout.radius ?? 6;
       const [cx, cy] = R.f(x, y),
         [xx, xy] = R.f(x + radius, y),
         [yx, yy] = R.f(x, y + radius);
@@ -101,7 +102,7 @@ function decode(g, w, h, R, { local = null, layout = null, nI = 12, nII = 3, nII
     const project = (x, y) => (local ? local.f(x, y, sec) : R.f(x, y));
     let cache = new Map();
     const shift = Math.min(4, Math.max(2, Math.round(r))),
-      steps = layout?.tn ? [0] : [...new Set([-shift, -2, 0, 2, shift])];
+      steps = layout?.radius ? [0] : [...new Set([-shift, -2, 0, 2, shift])];
     const shifts = steps.flatMap((dy) =>
       steps.map((dx) => [dx, dy, 0.9 * Math.hypot(dx, dy), dy * w + dx]),
     );
@@ -260,6 +261,13 @@ function recognizeGray(
   if (g.length !== 768 * 1024) throw Error("Kích thước ảnh xử lý không hợp lệ");
   let best = null;
   let layout = null;
+  if (!paper && frameSource.crop === 0) {
+    const school = registerExercise(g, schoolTag, true);
+    if (school) {
+      layout = schoolLayout({ nI, nII, nIII });
+      best = { r: school, q: school.quality };
+    }
+  }
   if (paper) {
     progress(
       paper === "tn"
@@ -269,7 +277,7 @@ function recognizeGray(
     const r = paper === "tn" ? registerTN(g, { nI, nII, nIII }) : registerExercise(g, paper);
     layout = r.layout ?? exerciseLayout({ nI, nII, nIII });
     best = { r, q: r.quality };
-  } else if (fast && trackingMap) {
+  } else if (!best && fast && trackingMap) {
     progress("Bám khung phiếu…");
     let m = matchAnchors(
         g,

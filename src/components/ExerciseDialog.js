@@ -13,7 +13,9 @@ import {
 import { form, read } from "./AnswerForm.js";
 import { selectors } from "./ExamPicker.js";
 import { cancelJob } from "../services/omr-client.js";
-import { printPaper } from "./ExercisePaper.js";
+import { blankPdf } from "../services/blank-pdf.js";
+import { canCompact } from "../data/tn-layout.js";
+import { blankPaper, printPaper } from "./ExercisePaper.js";
 import { paperId } from "../data/exercise-layout.js";
 
 const uuid = () => crypto.randomUUID().replaceAll("-", "");
@@ -49,8 +51,21 @@ function preview() {
   $("exHint").textContent = tn
     ? "Tối đa 40 / 8 / 6 câu. Chọn đúng mã đề trước khi chấm. Dùng mặt trước mẫu 2025 hoặc 2026."
     : type === "print"
-      ? "In hoặc lưu PDF sau khi tạo. Tối đa 40 câu phần I, 4 câu phần II và 4 câu phần III."
-      : "Dùng giấy của trường. Chấm tối đa 12 câu đầu phần I, 4 câu đầu phần II và 4 câu đầu phần III.";
+      ? "PDF theo số câu đã chọn. Tối đa 40 câu phần I, 4 câu phần II và 4 câu phần III."
+      : "Dùng giấy của trường hoặc bản PDF trống. Chấm tối đa 12 câu đầu phần I, 4 câu đầu phần II và 4 câu đầu phần III.";
+  const compact = canCompact({
+    type,
+    nI: $("exI").valueAsNumber,
+    nII: $("exII").valueAsNumber,
+    nIII: $("exIII").valueAsNumber,
+  });
+  $("tnPaperOptions").hidden = !compact;
+  $("blankHelp").textContent =
+    compact && $("tnPaper").value === "compact"
+      ? "PDF A4 theo đúng số câu. In ở tỉ lệ 100%."
+      : type === "print"
+        ? "PDF A4 không có đáp án. Lưu bài tập này để quét đúng mã phiếu đã tải."
+        : "PDF A4 đủ 40 / 8 / 6 câu. Học sinh chỉ tô số câu đã chọn. In ở tỉ lệ 100%.";
   $("exChoice").disabled = !$("exI").valueAsNumber;
   $("exShort").disabled = !$("exIII").valueAsNumber;
   $("exLevels").hidden = !$("exII").valueAsNumber;
@@ -143,6 +158,7 @@ export function createExercises(app) {
     error("");
   }
   function start(item, copy = false, tn = false) {
+    $("tnPaper").value = item?.compact ? "compact" : "full";
     $("tnPreset").value = "";
     const current = profile(state.exam);
     dirty = false;
@@ -201,8 +217,8 @@ export function createExercises(app) {
     form("exKey", "p", a, draft);
     for (const el of $("exKey").querySelectorAll("input.short")) el.maxLength = 4;
   }
-  function prepare() {
-    const data = exercise(
+  function setupData() {
+    return exercise(
       {
         ...rules(),
         id: draft.id,
@@ -211,9 +227,37 @@ export function createExercises(app) {
         grade: $("exGrade").value,
         code: $("exCode").value,
         type: $("exType").value,
+        compact: $("tnPaper").value === "compact",
       },
       false,
     );
+  }
+  async function exportBlank(button, setup) {
+    if (button.disabled) return;
+    button.disabled = true;
+    const title = button.textContent;
+    button.textContent = "Đang tạo…";
+    try {
+      if (setup) error("");
+      const item = setup ? setupData() : state.exercise;
+      const pdf = await blankPdf(blankPaper(item));
+      const label = { tn: "TN-THPT", school: "OMR-truong", print: "A4" }[item.type];
+      download(
+        "GradEz-" + label + "-" + item.code.replace(/[^a-zA-Z0-9_-]/g, "_") + ".pdf",
+        pdf,
+        "application/pdf",
+      );
+    } catch (e) {
+      const message = e.message || "Không thể xuất PDF. Vui lòng thử lại.";
+      if (setup) error(message);
+      else setStatus($("guide"), message, "warn");
+    } finally {
+      button.disabled = false;
+      button.textContent = title;
+    }
+  }
+  function prepare() {
+    const data = setupData();
     const answers = emptyAnswers(data);
     for (const field of ["i", "ii", "iii"])
       answers[field] = answers[field].map((_, j) => draft.answers?.[field]?.[j] || "");
@@ -339,6 +383,8 @@ export function createExercises(app) {
     $("ownPick").onchange = () => activate(rows.find((r) => r.id === $("ownPick").value));
     $("editExercise").onclick = () => start(state.exercise);
     $("copyExercise").onclick = () => start(state.exercise, true);
+    $("blankPdf").onclick = () => exportBlank($("blankPdf"), true);
+    $("downloadExercise").onclick = () => exportBlank($("downloadExercise"), false);
     $("printExercise").onclick = () => printPaper(state.exercise);
     $("deleteExercise").onclick = () => {
       if (!confirm("Xóa phiếu “" + state.exercise.name + "” và đáp án khỏi trình duyệt này?"))

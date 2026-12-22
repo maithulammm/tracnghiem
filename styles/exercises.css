@@ -1,8 +1,33 @@
 #tnOptions {
   margin-top: 12px;
 }
-#createExercise,
-#printExercise {
+.ex-blank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+#tnPaperOptions {
+  width: 100%;
+}
+.ex-blank div {
+  flex: 1 1 210px;
+}
+.ex-blank strong {
+  font-size: 15px;
+}
+.ex-blank p {
+  margin: 4px 0 0;
+  line-height: 1.45;
+}
+#blankPdf,
+#downloadExercise,
+#createExercise {
   color: var(--blue);
   border-color: #d1d1f5;
   background: #f5f5ff;

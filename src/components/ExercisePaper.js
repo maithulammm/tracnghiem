@@ -1,5 +1,6 @@
 import { corners, guides, bitX, paperId, exerciseLayout } from "../data/exercise-layout.js";
 import { esc, fmt } from "../utils/dom.js";
+import { standardPaper } from "./StandardPaper.js";
 import { maximum } from "../services/exercises.js";
 
 export function blankPaper(item) {
@@ -58,6 +59,8 @@ export function blankPaper(item) {
     text(54, y + 5, t, 15, "start", true);
     if (y !== layout.third || !nIII) line(383, y, 331);
   };
+  if (item.type === "tn" || item.type === "school")
+    return standardPaper(item, { parts, text, line, rect });
   corners.forEach(([x, y]) => rect(x, y, 24));
   guides.forEach(([x, y]) => rect(x, y, 12));
   const tag = paperId(item);

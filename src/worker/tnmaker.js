@@ -1,80 +1,6 @@
 import { fitMap } from "./geometry.js";
 import { squareCandidates } from "./exercise-reader.js";
-import { gridII, iiQuestion, iiiQuestion } from "../data/exams.js";
-
-// TNMaker TNTL 2025. PDF vector centers normalized to the 768 × 1024 camera frame.
-export const tnCorners = [
-  [47.8, 44],
-  [719.6, 44],
-  [719.6, 980.2],
-  [47.8, 980.2],
-];
-const xs = [
-  108.2, 139.9, 171.7, 202.8, 265.8, 297.5, 329.2, 360.5, 423.2, 454.9, 486.7, 518, 581.3, 613,
-  644.8, 676.1,
-];
-const ys = [390.2, 405.5, 420.9, 437, 452.3, 468.4, 483.7, 499, 514.3, 530.4];
-const tf = [
-  107.1, 138.8, 171.1, 201.9, 265.7, 297.3, 328.9, 360.4, 423.2, 454.8, 487.3, 518.8, 581.8, 613.4,
-  645, 676.5,
-];
-const digits = [
-  101.3, 122.9, 144.5, 166.6, 203.1, 224.7, 246.3, 268.4, 303.9, 325.5, 347.1, 369.2, 404.8, 427.3,
-  448.9, 471, 506.5, 528.1, 549.8, 571.9, 607.4, 629, 650.6, 672.7,
-];
-const dy = [750.6, 765.9, 782.9, 798.2, 814.4, 830.5, 845.8, 861.1, 877.2, 892.5, 908.6, 924.8];
-function tnLayout({ nI, nII, nIII }, newer) {
-  return {
-    tn: true,
-    radius: newer ? 3.05 : 3.65,
-    corners: newer
-      ? [
-          [115, 372],
-          [681, 369],
-          [679, 892],
-          [111, 896],
-        ]
-      : tnCorners,
-    year: newer ? 2026 : 2025,
-    point(j, row, col) {
-      if (newer) {
-        if (j < 2) {
-          const b = j + Math.floor(row / 10);
-          return [159.2 + 135.95 * b + 24 * col, 405.8 + 13.7 * (row % 10) - 0.8 * b];
-        }
-        if (gridII(j)) {
-          const q = iiQuestion(j),
-            b = Math.floor(q / 2);
-          return [158.6 + 135.9 * b + 48 * (q % 2) + 24 * col, 598.1 + 13.65 * row - 0.65 * b];
-        }
-        const q = iiiQuestion(j);
-        return [154.5 + 86.75 * q + 14.45 * col, 732 + 15.27 * row - 0.42 * q];
-      }
-      if (j < 2) return [xs[4 * (j + Math.floor(row / 10)) + col], ys[row % 10]];
-      if (gridII(j)) return [tf[2 * iiQuestion(j) + col], 613.7 + 15.3 * row];
-      return [digits[4 * iiiQuestion(j) + col], dy[row + 2]];
-    },
-    scores(f) {
-      const result = [];
-      function add(section, x, y, question = null) {
-        result.push({ section, question, points: [f(x, y), f(x + 16, y), f(x, y + 16)] });
-      }
-      if (newer) {
-        if (nI) add(0, 192, 374);
-        if (nII) add(1, 195, 550);
-        if (nIII) add(2, 200, 664);
-        for (let q = 0; q < nII; q++)
-          add(1, q ? 156 + 136 * Math.floor(q / 2) + 62 * (q % 2) : 119, q ? 549 : 570, q);
-        return result;
-      }
-      if (nI) add(0, 159, 354);
-      if (nII) add(1, 157, 557);
-      if (nIII) add(2, 154, 687);
-      for (let q = 0; q < nII; q++) add(1, q ? tf[q * 2] + 15 : 62, q ? 557 : 582, q);
-      return result;
-    },
-  };
-}
+import { tnLayout } from "../data/tn-layout.js";
 // If a panel border is broken, try a map from the outer squares. A candidate
 // must still match the printed rings in every section, exactly like a panel seed.
 function markerSeed(sq, layout) {
@@ -209,7 +135,8 @@ function panelSeed(boxes, newer) {
           Math.abs(b.width / box.width - 0.22) < 0.07 &&
           Math.abs(b.height / box.height - h / (bottom - top)) < 0.19,
       );
-      if (hit) add(hit, x, y, x + w, h);
+      // The 18-question variant stops two rows early in its second panel.
+      if (hit) add(hit, x, y, x + w, !newer && k === 1 && hit.height / box.height < 0.67 ? 144 : h);
     }
     if (samples.length >= 12) return fitMap(samples);
   }
@@ -219,17 +146,20 @@ const directions = Array.from({ length: 16 }, (_, i) => [
   Math.cos((i * Math.PI) / 8),
   Math.sin((i * Math.PI) / 8),
 ]);
-function align(g, seed, layout) {
+function align(g, seed, layout, config) {
   if (!seed) return null;
   let f = seed,
     good,
     mean,
-    rms;
+    rms,
+    compact = false;
   const newer = layout.year === 2026;
   for (const search of [3, 1]) {
     good = [];
     let total = 0;
-    const counts = [0, 0, 0];
+    const counts = [0, 0, 0],
+      rows = new Uint8Array(40),
+      pairs = new Uint8Array(8);
     function measure(rx, ry, section) {
       const [x, y] = f(rx, ry),
         [u, v] = f(rx + (newer ? 4.25 : 5.95), ry),
@@ -274,17 +204,37 @@ function align(g, seed, layout) {
         good.push(hit);
         counts[section]++;
         total += hit.s;
+        return true;
       }
     }
     for (let row = 0; row < 40; row++)
-      for (let col = 0; col < 4; col++) measure(...layout.point(0, row, col), 0);
-    for (const j of [2, 3, 4, 9, 12, 13, 14, 15])
+      for (let col = 0; col < 4; col++) if (measure(...layout.point(0, row, col), 0)) rows[row]++;
+    for (const [q, j] of [2, 3, 4, 9, 12, 13, 14, 15].entries())
       for (let row = 0; row < 4; row++)
-        for (let col = 0; col < 2; col++) measure(...layout.point(j, row, col), 1);
+        for (let col = 0; col < 2; col++) if (measure(...layout.point(j, row, col), 1)) pairs[q]++;
     for (const j of [5, 6, 7, 8, 10, 11])
       for (let row = 0; row < 10; row++)
         for (let col = 0; col < 4; col++) measure(...layout.point(j, row, col), 2);
-    if (counts[0] < 75 || counts[1] < 18 || counts[2] < 120) return null;
+    // Compact 2025 stock leaves the right half of I and II for handwritten scores.
+    // Demand evidence in each expected block, including the short second panel.
+    const { nI, nII } = config;
+    compact =
+      !newer &&
+      (nI === 12 || nI === 18) &&
+      nII <= 4 &&
+      rows.slice(nI, 20).every((n) => n < 2) &&
+      rows.slice(20).reduce((a, b) => a + b, 0) < 12 &&
+      pairs.slice(4).every((n) => n < 3) &&
+      rows.slice(0, nI).every((n) => n >= 1) &&
+      rows.slice(0, nI).reduce((a, b) => a + b, 0) >= nI * 2 &&
+      pairs.slice(0, 4).every((n) => n >= 2) &&
+      counts[1] >= 12;
+    if (counts[2] < 120 || (!compact && (counts[0] < 75 || counts[1] < 18))) return null;
+    // Labels on the optional score area sometimes resemble a hollow ring.
+    if (compact) {
+      good = good.filter((p) => p.section === 2 || p.rx < 380);
+      total = good.reduce((s, p) => s + p.s, 0);
+    }
     f = fitMap(good);
     if (!f) return null;
     mean = total / good.length;
@@ -300,7 +250,15 @@ function align(g, seed, layout) {
     layout,
     f,
     good,
-    quality: { tn: true, year: layout.year, inliers: good.length, anchors: 464, rms, mean },
+    quality: {
+      tn: true,
+      year: layout.year,
+      compact,
+      inliers: good.length,
+      anchors: compact ? 272 + 4 * config.nI : 464,
+      rms,
+      mean,
+    },
   };
 }
 export function registerTN(g, config) {
@@ -308,7 +266,7 @@ export function registerTN(g, config) {
   for (const contrast of [18, 9, 32]) {
     const boxes = frames(g, contrast);
     const candidates = layouts
-      .map((layout) => align(g, panelSeed(boxes, layout.year === 2026), layout))
+      .map((layout) => align(g, panelSeed(boxes, layout.year === 2026), layout, config))
       .filter(Boolean);
     if (candidates.length)
       return candidates.sort(
@@ -317,7 +275,7 @@ export function registerTN(g, config) {
   }
   const squares = squareCandidates(g);
   for (const layout of layouts) {
-    const fallback = align(g, markerSeed(squares, layout), layout);
+    const fallback = align(g, markerSeed(squares, layout), layout, config);
     if (fallback) return fallback;
   }
   throw Error(

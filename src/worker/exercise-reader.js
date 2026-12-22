@@ -60,7 +60,7 @@ export function squareCandidates(g) {
   return found;
 }
 const distance = (a, x, y) => Math.hypot(a.x - x, a.y - y);
-export function registerExercise(g, tag) {
+export function registerExercise(g, tag, optional = false) {
   const squares = squareCandidates(g);
   const groups = corners.map(([rx, ry]) =>
     squares
@@ -142,6 +142,7 @@ export function registerExercise(g, tag) {
             },
           };
         }
+  if (optional && !mismatch) return null;
   throw Error(
     mismatch
       ? "Mã phiếu không khớp. Chọn đúng bài tập và chụp rõ dải mã phía trên."
