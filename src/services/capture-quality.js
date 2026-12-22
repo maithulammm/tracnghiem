@@ -13,10 +13,10 @@ function samePosition(a, b) {
 }
 
 export function aligned(q) {
-  return !!q && q.inliers >= (q.tn ? 21 : q.exercise ? 9 : 34);
+  return !!q && q.inliers >= (q.tn ? 213 : q.exercise ? 9 : 34);
 }
 function weakAlignment(q) {
-  return q.inliers < (q.tn ? 25 : q.exercise ? 10 : 38) || q.rms > 3.5 || q.mean < 0.65;
+  return q.inliers < (q.tn ? 300 : q.exercise ? 10 : 38) || q.rms > 3.5 || q.mean < 0.65;
 }
 
 function dim(d) {
@@ -34,7 +34,11 @@ export function captureAdvice(d) {
 export function describeQuality(d) {
   const q = d.quality;
   if (!q) return "";
-  const parts = ["Khớp " + q.inliers + "/" + q.anchors + " điểm định vị"];
+  const parts = [
+    q.tn
+      ? "TN THPT " + q.year + " · Khớp " + q.inliers + " ô tròn trống"
+      : "Khớp " + q.inliers + "/" + q.anchors + " điểm định vị",
+  ];
   if (q.suggestedMarks) parts.push(q.suggestedMarks + " gợi ý màu cam");
   const advice = captureAdvice(d);
   if (advice) parts.push(advice);

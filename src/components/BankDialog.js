@@ -101,7 +101,7 @@ export function createBankDialog(app) {
     const locked = !!Object.keys(c.codes).length;
     for (const f of ["nI", "nII", "nIII"]) $(f).disabled = locked;
     $("pointNote").textContent =
-      (tn ? "Lớp 12 · TNMaker 2025 (tối đa 40 / 8 / 6). " : "") +
+      (tn ? "Lớp 12 · Phiếu trả lời trắc nghiệm TN THPT (tối đa 40 / 8 / 6). " : "") +
       (locked
         ? "Muốn đổi số câu, hãy sao lưu và gỡ các mã đề hiện có. Điểm mới áp dụng cho mọi mã của môn và khối này."
         : tn

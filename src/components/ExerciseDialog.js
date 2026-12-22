@@ -47,7 +47,7 @@ function preview() {
   $("exIII").max = tn ? 6 : 4;
   $("exI").max = maxChoice(type);
   $("exHint").textContent = tn
-    ? "Tối đa 40 / 8 / 6 câu. Chọn đúng mã đề trước khi chấm. Chụp toàn trang TNMaker 2025."
+    ? "Tối đa 40 / 8 / 6 câu. Chọn đúng mã đề trước khi chấm. Dùng mặt trước mẫu 2025 hoặc 2026."
     : type === "print"
       ? "In hoặc lưu PDF sau khi tạo. Tối đa 40 câu phần I, 4 câu phần II và 4 câu phần III."
       : "Dùng giấy của trường. Chấm tối đa 12 câu đầu phần I, 4 câu đầu phần II và 4 câu đầu phần III.";
@@ -112,7 +112,7 @@ export function createExercises(app) {
         item.grade +
         " · " +
         (item.type === "tn"
-          ? "TNMaker 2025"
+          ? "Phiếu trả lời trắc nghiệm TN THPT"
           : item.type === "print"
             ? "A4 tự in"
             : "OMR của trường");
@@ -123,7 +123,7 @@ export function createExercises(app) {
         setStatus(
           $("guide"),
           item.type === "tn"
-            ? "Chụp dọc toàn trang TNMaker 2025, đủ 4 góc đen."
+            ? "Chụp dọc mặt trước, đủ cả ba vùng trả lời TN THPT."
             : item.type === "print"
               ? "Chụp đủ 4 góc đen và dải mã của phiếu A4."
               : "Quét phiếu OMR của trường như thường lệ.",
@@ -312,9 +312,12 @@ export function createExercises(app) {
         error("Tệp phiếu không hợp lệ. Hãy dùng tệp JSON đã xuất từ Phiếu của tôi.");
       }
     };
-    $("tnStart").onclick = () => start(null, false, true);
     $("createExercise").onclick = () =>
       start(null, false, profile(state.exam).grade === "12" && !state.exercise);
+    $("exType").onchange = () => {
+      if ($("exType").value === "tn" && $("exGrade").value === profile(state.exam).grade)
+        $("exGrade").value = "12";
+    };
     $("tnPreset").onchange = () => {
       const n = Number($("tnPreset").value);
       if (!n) return;

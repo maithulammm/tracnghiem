@@ -73,7 +73,7 @@ export function createExamPicker(app) {
       b = state.bank[current];
     state.cloudFresh = state.synced === current;
     $("examSpec").textContent = [
-      !state.exercise && cfg.grade === "12" ? "TNMaker 2025" : "",
+      !state.exercise && cfg.grade === "12" ? "Phiếu trả lời trắc nghiệm TN THPT" : "",
       cfg.nI ? "I · " + cfg.nI : "",
       cfg.nII ? "II · " + cfg.nII : "",
       cfg.nIII ? "III · " + cfg.nIII : "",
