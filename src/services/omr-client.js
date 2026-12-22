@@ -31,7 +31,7 @@ function runWorker(
     try {
       worker =
         reusableWorker ||
-        (reusableWorker = new Worker(new URL("../worker/omr.worker.js", import.meta.url), {
+        (reusableWorker = new Worker(new URL("../worker/omr-worker.js", import.meta.url), {
           type: "module",
         }));
     } catch (e) {
