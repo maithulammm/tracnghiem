@@ -35,6 +35,8 @@ export function squareCandidates(g) {
       sx += x;
       sy += y;
       for (const a of [p - 1, p + 1, p - w, p + w]) {
+        if (a < 0 || a >= g.length || (a === p - 1 && x === 0) || (a === p + 1 && x === w - 1))
+          continue;
         if (!visited[a] && g[a] < threshold) {
           visited[a] = 1;
           queue[n++] = a;
@@ -110,18 +112,25 @@ export function registerExercise(g, tag, optional = false) {
           );
           if (!Number.isFinite(rms) || rms > 3.2) continue;
           const shade = (x, y) => {
-            const [px, py] = f(x, y);
+            const [px, py] = f(x, y).map(Math.round);
+            if (!(px >= 1 && px < w - 1 && py >= 1 && py < h - 1)) return null;
             let s = 0;
             for (let dx = -1; dx <= 1; dx++)
-              for (let dy = -1; dy <= 1; dy++)
-                s += g[(Math.round(py) + dy) * w + Math.round(px) + dx];
+              for (let dy = -1; dy <= 1; dy++) s += g[(py + dy) * w + px + dx];
             return s / 9;
           };
           let detected = 0;
           for (let i = 0; i < 32; i++) {
             const x = bitX(i);
-            if (shade(x, 32) < 0.64 * shade(x, 46)) detected |= 1 << i;
+            const bit = shade(x, 32),
+              reference = shade(x, 46);
+            if (bit === null || reference === null) {
+              detected = null;
+              break;
+            }
+            if (bit < 0.64 * reference) detected |= 1 << i;
           }
+          if (detected === null) continue;
           if (detected >>> 0 !== tag) {
             mismatch = true;
             continue;
@@ -142,7 +151,7 @@ export function registerExercise(g, tag, optional = false) {
             },
           };
         }
-  if (optional && !mismatch) return null;
+  if (optional) return null;
   throw Error(
     mismatch
       ? "Mã phiếu không khớp. Chọn đúng bài tập và chụp rõ dải mã phía trên."

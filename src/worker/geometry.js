@@ -388,7 +388,7 @@ function shrink(g) {
     }
   return z;
 }
-function quality(r, nII = 3, nIII = 4) {
+function quality(r, nII = 3, nIII = 4, nI = 12) {
   if (!r || r.good.length < 30) return null;
   let count = [0, 0, 0],
     xs = [],
@@ -430,7 +430,7 @@ function quality(r, nII = 3, nIII = 4) {
   )
     return null;
   for (const [j, z] of grids.entries()) {
-    if (!activeGrid(j, nII, nIII)) continue;
+    if (!activeGrid(j, nII, nIII, nI)) continue;
     const points = [...z.xy];
     if (j >= 5 && !gridII(j))
       points.push(mix(z.xy, 0, -2 / 9), mix(z.xy, 1 / 3, -1 / 9), mix(z.xy, 2 / 3, -1 / 9));

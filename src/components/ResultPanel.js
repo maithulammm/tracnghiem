@@ -37,7 +37,7 @@ export function createResultPanel(app) {
     const grade = calculate(a, b.answers, state.exam);
     const { p, total, rows } = grade,
       student = $("student").value.trim(),
-      source = state.recognized ? "OMR V23.1" : "Nhập thủ công";
+      source = state.recognized ? "OMR V23.4.1" : "Nhập thủ công";
     paintCorrections(a, b.answers, grade, provisional);
     const status = provisional
       ? state.cloudFresh
@@ -85,6 +85,7 @@ export function createResultPanel(app) {
         subject: cfg.subject,
         code: b.code,
         p,
+        counts: [cfg.nI, cfg.nII, cfg.nIII],
         scale: scale(state.exam),
         total,
         answers: a,
@@ -261,9 +262,13 @@ export function createResultPanel(app) {
           r.subject || profile(r.exam || r.grade).subject,
           r.grade,
           r.code,
-          ...(r.p || [0, 0, 0]).map((v, i) =>
-            i === 2 && !profile(r.exam || r.grade).nIII ? "" : fmt(v),
-          ),
+          ...["i", "ii", "iii"].map((part, i) => {
+            const count =
+              r.counts?.[i] ??
+              r.answers?.[part]?.length ??
+              profile(r.exam || r.grade)["n" + part.toUpperCase()];
+            return count === 0 ? "" : fmt(r.p?.[i] ?? 0);
+          }),
           fmt(r.total),
           r.scale || "7",
           r.review === "partial"

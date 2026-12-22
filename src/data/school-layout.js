@@ -15,14 +15,24 @@ export function schoolLayout({ nI, nII, nIII }) {
   function scores(f) {
     const out = [];
     function add(section, x, y, question = null) {
-      out.push({ section, question, points: [f(x, y), f(x + 16, y), f(x, y + 16)] });
+      out.push({
+        section,
+        question,
+        tight: section !== "total",
+        points: [f(x, y), f(x + 24, y), f(x, y + 24)],
+      });
     }
     add("total", 606, 195);
     if (nI) add(0, 167, 307);
-    if (nII) add(1, 165, 526);
+    if (nII) add(1, 155, 526);
     if (nIII) add(2, 170, 667);
     for (let q = 0; q < nII; q++)
-      add(1, q ? 122 + 163 * Math.floor(q / 2) + 59 * (q % 2) : 60, q ? 526 : 550, q);
+      add(
+        1,
+        q === 1 ? 198 : q ? 122 + 163 * Math.floor(q / 2) + 59 * (q % 2) : 54,
+        q ? 526 : 550,
+        q,
+      );
     return out;
   }
   return { point, scores, radius: 3.9 };

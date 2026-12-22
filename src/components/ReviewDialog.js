@@ -96,7 +96,10 @@ export function createReviewDialog(app) {
     let shift = 0;
     if (compact && !numeric) {
       const marks = cellsFor21({ cells: source.selected }, item);
-      const dy = marks.reduce((sum, c) => sum + c.y - cells[c.col].y, 0) / marks.length;
+      const offsets = marks
+        .map((c) => c.y - cells.find((x) => x.col === c.col)?.y)
+        .filter(Number.isFinite);
+      const dy = offsets.reduce((sum, y) => sum + y, 0) / Math.max(1, offsets.length);
       if (Number.isFinite(dy)) shift = Math.max(-radius, Math.min(radius, dy));
     }
     const padY = compact && !numeric ? radius * 1.7 : pad;

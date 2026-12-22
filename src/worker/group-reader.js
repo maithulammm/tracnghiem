@@ -77,7 +77,7 @@ export function readGroup(cells, label, context) {
         state = "uncertain";
         risk = "faint";
         rescued = false;
-        reason = "nét nhạt hoặc lệch tâm ở ô " + symbolOf(chosen) + ", cần đối chiếu";
+        reason = "nét nhạt hoặc lệch tâm ở ô " + symbolName(chosen) + ", cần đối chiếu";
       }
     }
     const suggested = state === "suggest";
@@ -228,10 +228,11 @@ export function readGroup(cells, label, context) {
     first.f[3] < 0.55 &&
     !rivals.length
   ) {
-    risk = "dark";
     const x = detail(first);
-    if (x[22] < 0.2 && x[15] > x[0] * 0.85 && x[23] < 0.12)
-      return emit("uncertain", first, "nền tối, nét không đều ở ô " + symbolOf(first));
+    if (x[22] < 0.2 && x[15] > x[0] * 0.85 && x[23] < 0.12) {
+      risk = "dark";
+      return emit("uncertain", first, "nền tối, nét không đều ở ô " + symbolName(first));
+    }
   }
   if (o.every(empty)) {
     const weak = o.filter((c) => hasCore(c));

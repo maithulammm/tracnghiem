@@ -1,4 +1,4 @@
-import { iiQuestion } from "../data/exams.js";
+import { gridII, iiQuestion, iiiQuestion } from "../data/exams.js";
 
 // Preserve physical positions. Never score a shorter number after a disputed digit.
 export function assemble22(cols) {
@@ -26,7 +26,7 @@ export function readNumber(cols, question, flags) {
 }
 
 function mergeColumn(local, global, decision) {
-  const q = decision.grid - 5;
+  const q = iiiQuestion(decision.grid);
   const col = local.columns22[q][decision.col],
     other = global.columns22[q][decision.col];
   col.options = [
@@ -53,11 +53,12 @@ export function reconcile(local, global) {
     const extra = global.selected.filter(
       (c) => c.label === a.label && !marks.some((v) => v.row === c.row && v.col === c.col),
     );
-    const numeric = a.grid >= 5 && a.grid <= 8;
+    const numeric = a.grid >= 5 && !gridII(a.grid);
     const field = a.grid < 2 ? "i" : "ii";
     const index = a.grid < 2 ? a.grid * 10 + a.row : iiQuestion(a.grid) * 4 + a.row;
     const sameReading = numeric
-      ? local.columns22[a.grid - 5][a.col].value === global.columns22[a.grid - 5][a.col].value
+      ? local.columns22[iiiQuestion(a.grid)][a.col].value ===
+        global.columns22[iiiQuestion(a.grid)][a.col].value
       : local.a[field][index] === global.a[field][index];
     if (a.state === "uncertain" && !extra.length && a.index === b.index && sameReading) continue;
     if (!b.risk && b.state === "uncertain") {

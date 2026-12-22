@@ -57,7 +57,18 @@ export function createCameraScanner(app) {
     if (!cameraPanelOpen() || !liveFrozen || !state.recognized) return;
     displayStill($("canvas"), committedRotation, stillSource);
     refreshLiveResult();
-    if (msg) camStatus(msg, kind);
+    if (msg) return camStatus(msg, kind);
+    const ready = state.cloudFresh && validEntry(state.bank[id()], $("grade").value);
+    camStatus(
+      !ready
+        ? "Đã giữ ảnh · Chưa có đáp án chuẩn."
+        : state.reviewPending
+          ? "Đã sửa đáp án · Cập nhật điểm."
+          : hasUnreviewedFlags()
+            ? "Đã giữ ảnh · Có ô cam."
+            : "Đã giữ ảnh · Đã chấm theo mã đề đã chọn.",
+      state.reviewPending || hasUnreviewedFlags() || !ready ? "warn" : "ok",
+    );
   }
   function finishHeld() {
     if (heldDraft && !liveFrozen && heldDraft === state.recognized && state.reviewPending)
@@ -531,19 +542,7 @@ export function createCameraScanner(app) {
       if (stillBusy) return;
       if (state.recognized) {
         app.results.renderGrade(read("a"), state.reviewPending);
-        displayStill($("canvas"), committedRotation, stillSource);
-        refreshLiveResult();
-        let ready = state.cloudFresh && validEntry(state.bank[id()], $("grade").value);
-        camStatus(
-          !ready
-            ? "Đã giữ ảnh · Chưa có đáp án chuẩn."
-            : state.reviewPending
-              ? "Đã sửa đáp án · Cập nhật điểm."
-              : hasUnreviewedFlags()
-                ? "Đã chấm theo mã đề mới · Có ô cam."
-                : "Đã giữ ảnh · Đã chấm theo mã đề mới.",
-          state.reviewPending || hasUnreviewedFlags() || !ready ? "warn" : "ok",
-        );
+        refreshStill();
       }
       return;
     }

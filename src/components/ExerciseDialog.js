@@ -430,7 +430,18 @@ export function createExercises(app) {
     };
     function reload() {
       try {
-        list(listExercises());
+        let skipped = false;
+        list(
+          listExercises(() => {
+            skipped = true;
+          }),
+        );
+        if (skipped)
+          setStatus(
+            $("guide"),
+            "Có phiếu cá nhân lỗi định dạng. Dữ liệu vẫn được giữ trên máy.",
+            "warn",
+          );
         if (state.exercise) {
           const changed = rows.find((r) => r.id === state.exercise.id);
           if (JSON.stringify(changed) !== JSON.stringify(state.exercise)) activate(changed || null);

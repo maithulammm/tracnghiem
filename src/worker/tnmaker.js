@@ -53,6 +53,8 @@ function frames(g, threshold) {
     queue = new Int32Array(g.length),
     boxes = [];
   for (let i = 3 * w; i < g.length - 3 * w; i++) {
+    // Three blank columns and rows around ink also bound the 8-neighbour flood fill.
+    if (i % w < 3 || i % w >= w - 3) continue;
     const t = g[i] + threshold;
     if ((g[i - 3] > t && g[i + 3] > t) || (g[i - 3 * w] > t && g[i + 3 * w] > t)) ink[i] = 1;
   }
@@ -172,7 +174,9 @@ function align(g, seed, layout, config) {
         u - x > 1.9 &&
         u - x < 9 &&
         b - y > 1.9 &&
-        b - y < 9
+        b - y < 9 &&
+        Math.hypot(u - x, l - x) + search + 1 < Math.min(x, 768 - x) &&
+        Math.hypot(v - y, b - y) + search + 1 < Math.min(y, 1024 - y)
       ))
         return;
       const offsets = directions.map(

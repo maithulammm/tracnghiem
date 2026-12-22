@@ -17,17 +17,15 @@ export function createSync(app) {
     el.title = label;
     el.setAttribute("aria-label", label);
   }
-  function showCatalog(data) {
-    const was = profile(state.exam),
-      previous = state.exam,
-      slot = $("slot").value;
-    const preferred =
-      first && app.exam.old.grade && previous === state.startExam ? app.exam.old.grade : previous;
+  function showCatalog(data, course, slot) {
+    const previous = state.exam,
+      was = profile(previous);
     first = false;
     setProfiles(makeProfiles(data));
-    selectors("subject", "grade", preferred);
+    selectors("subject", "grade", course);
     const next = $("grade").value,
       cfg = profile(next);
+    state.exam = next;
     const reset = next !== previous || ["nI", "nII", "nIII"].some((k) => cfg[k] !== was[k]);
     if (reset) {
       if (app.camera.cameraPanelOpen()) app.camera.closeCameraPanel();
@@ -36,7 +34,7 @@ export function createSync(app) {
       app.results.resetCurrent({ dropImage: true });
       form("answers", "a");
     }
-    app.exam.populateSlots(next === previous || preferred === next ? slot : "0");
+    app.exam.populateSlots(slot);
   }
   function pause() {
     ++task;
@@ -71,10 +69,8 @@ export function createSync(app) {
       if (code && (v?.code !== code || v.revision !== data.revision))
         throw Error("Dữ liệu đã thay đổi. Hãy đồng bộ lại.");
       const entry = code ? cleanEntry(v, cfg) : null;
-      showCatalog(data);
-      if (id() !== course + "-" + slot) {
-        return refreshCloud();
-      }
+      showCatalog(data, course, slot);
+      if (id() !== course + "-" + slot) throw Error("Lựa chọn đã thay đổi.");
       state.bank = entry ? { [id()]: entry } : {};
       state.synced = id();
       state.cloudFresh = true;

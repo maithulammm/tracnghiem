@@ -1,6 +1,6 @@
 import { canCompact } from "../data/tn-layout.js";
 import { cleanEntry } from "./catalog.js";
-import { validShort } from "../utils/validation.js";
+import { normalizeShort, validShort } from "../utils/validation.js";
 export const storageKey = "omr-exercises-v1";
 export const maxChoice = (type) => (type === "school" ? 12 : 40);
 export function maximum(c) {
@@ -79,11 +79,13 @@ export function exercise(raw, requireKey = true) {
               (k === "i" ? j + 1 : Math.floor(j / 4) + 1 + "abcd"[j % 4]) +
               ".",
           );
-        else
+        else {
+          const norm = normalizeShort(v);
           check(
-            validShort(v) && v.length <= 4 && v[0] !== ",",
+            validShort(norm) && norm.length <= 4 && norm[0] !== ",",
             "Phần III, câu " + (j + 1) + " cần số tối đa 4 ký tự, ví dụ 0,25.",
           );
+        }
       }
     }
     item.answers = cleanEntry({ code, answers: a }, item).answers;
@@ -106,14 +108,26 @@ export function exerciseProfile(item) {
     codes: { s0: item.code },
   };
 }
-export function listExercises() {
+function storedRows() {
   const rows = JSON.parse(localStorage.getItem(storageKey) || "[]");
   if (!Array.isArray(rows)) throw Error("Kho phiếu trên máy không hợp lệ.");
-  return rows.map((r) => exercise(r));
+  return rows;
+}
+export function listExercises(onInvalid) {
+  const valid = [];
+  for (const row of storedRows()) {
+    try {
+      valid.push(exercise(row));
+    } catch {
+      onInvalid?.();
+    }
+  }
+  return valid;
 }
 export function storeExercise(item, remove = false) {
-  const rows = listExercises().filter((r) => r.id !== item.id);
+  // Keep unreadable rows intact when saving other exercises.
+  const rows = storedRows().filter((r) => r?.id !== item.id);
   if (!remove) rows.unshift(exercise(item));
   localStorage.setItem(storageKey, JSON.stringify(rows));
-  return rows;
+  return listExercises();
 }

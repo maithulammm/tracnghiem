@@ -288,7 +288,7 @@ function recognizeGray(
         12,
       ),
       r = fitRobust(m, "projective", 6, 400),
-      q = quality(r, nII, nIII);
+      q = quality(r, nII, nIII, nI);
     if (q && q.inliers >= 38) best = { r, q };
   }
   if (!best) {
@@ -314,7 +314,7 @@ function recognizeGray(
         ),
         r = fitRobust(m2, "projective", 6);
       if (!r || r.good.length < 20) continue;
-      let q = quality(r, nII, nIII);
+      let q = quality(r, nII, nIII, nI);
       if (r.good.length < 40) {
         let m3 = matchAnchors(
             g,
@@ -325,7 +325,7 @@ function recognizeGray(
             12,
           ),
           r3 = fitRobust(m3, "projective", 6),
-          q3 = quality(r3, nII, nIII);
+          q3 = quality(r3, nII, nIII, nI);
         if (q3 && (!q || r3.good.length >= r.good.length)) {
           r = r3;
           q = q3;
@@ -368,7 +368,7 @@ function recognizeGray(
       for (const range of [14, 12]) {
         const m2 = matchAnchors(g, 768, 1024, projection, anchorBank, range),
           r = fitRobust(m2, "projective", 6),
-          q = quality(r, nII, nIII);
+          q = quality(r, nII, nIII, nI);
         if (q && (!best || q.inliers > best.q.inliers)) best = { r, q };
         if (best?.q.inliers >= 38) break;
       }
@@ -410,7 +410,7 @@ function recognizeGray(
           14,
         ),
         r = fitRobust(m2, "projective", 6);
-      let q = quality(r, nII, nIII);
+      let q = quality(r, nII, nIII, nI);
       if (q && (!best || q.inliers > best.q.inliers)) best = { r, q };
       if (q && q.inliers >= 38) break;
     }

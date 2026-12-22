@@ -156,7 +156,9 @@ export function standardPaper(item, { parts, text, line, rect }) {
     text(left + 9, top + 14, "Câu " + (q + 1), 10, "start", true);
     const j = iiiGrid(q);
     for (let c = 0; c < 4; c++) {
-      box(left + 17 + c * 18, top + 21, 18, 17, "none", "#808080", 0.65);
+      const center = point(j, 0, c)[0];
+      const width = point(j, 0, 1)[0] - point(j, 0, 0)[0];
+      box(center - width / 2, top + 21, width, 17, "none", "#808080", 0.65);
       for (let r = -2; r < 10; r++) {
         if ((r === -2 && c !== 0) || (r === -1 && (c === 0 || c === 3))) continue;
         const pos = point(j, r, c);

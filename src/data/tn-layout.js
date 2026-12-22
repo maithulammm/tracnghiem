@@ -57,20 +57,33 @@ export function tnLayout({ nI, nII, nIII }, newer) {
     scores(f) {
       const result = [];
       function add(section, x, y, question = null) {
-        result.push({ section, question, points: [f(x, y), f(x + 16, y), f(x, y + 16)] });
+        result.push({
+          section,
+          question,
+          tight: section !== "total",
+          labelTotal: section === "total",
+          points: [f(x, y), f(x + 24, y), f(x, y + 24)],
+        });
       }
+      add("total", newer ? 600 : 630, newer ? 372 : 349);
       if (newer) {
         if (nI) add(0, 192, 374);
         if (nII) add(1, 195, 550);
         if (nIII) add(2, 200, 664);
         for (let q = 0; q < nII; q++)
-          add(1, q ? 156 + 136 * Math.floor(q / 2) + 62 * (q % 2) : 119, q ? 549 : 570, q);
+          add(
+            1,
+            q === 1 ? 236 : q ? 156 + 136 * Math.floor(q / 2) + 62 * (q % 2) : 108,
+            q ? 549 : 570,
+            q,
+          );
         return result;
       }
       if (nI) add(0, 159, 354);
-      if (nII) add(1, 157, 557);
+      if (nII) add(1, 155, 557);
       if (nIII) add(2, 154, 687);
-      for (let q = 0; q < nII; q++) add(1, q ? tf[q * 2] + 15 : 62, q ? 557 : 582, q);
+      for (let q = 0; q < nII; q++)
+        add(1, q === 1 ? 198 : q ? tf[q * 2] + 15 : 58, q ? 557 : 582, q);
       return result;
     },
   };
